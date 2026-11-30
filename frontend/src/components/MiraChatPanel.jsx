@@ -6,7 +6,7 @@ import { RISK_COLORS } from '../types/analysis';
  * MiraChatPanel — Full chat interface for conversing with Mira about scan results.
  * Shows chat messages, supports quick-reply chips, and handles typing animation.
  */
-export default function MiraChatPanel({ result, onBack, initialQuestion, lang }) {
+export default function MiraChatPanel({ result, onBack, initialQuestion, lang, isCompact = false }) {
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);

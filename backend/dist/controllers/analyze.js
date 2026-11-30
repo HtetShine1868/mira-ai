@@ -1,4 +1,5 @@
-import { getMockResponse } from '../services/gemini.js';
+import { CYBERSECURITY_TEMPLATE } from '../prompts/templates.js';
+import { sendImageToGemini, isApiKeyConfigured, getMockResponse } from '../services/gemini.js';
 import { cleanAndParseJSON } from '../utils/jsonCleaner.js';
 // ─────────────────────────────────────────────────────────────────────────────
 // Mira AI – Cybersecurity Image Analysis Controller
@@ -26,13 +27,30 @@ export async function analyzeImageController(req, res) {
         // ── Step 2: Check Image ───────────────────────────────────────────────────
         // Validation is already enforced by the multer upload middleware.
         // Supported formats: JPEG, PNG, WEBP, GIF. Max size: 5 MB.
-        // ── Step 3: Verdict for this simulated screen ─────────────────────────────
-        // These demo screens are known, so the same screen always gets the same report.
-        const appId = typeof req.body?.appId === 'string' ? req.body.appId : '';
-        const screen = typeof req.body?.screen === 'string' ? req.body.screen : '';
-        console.log(`[Mira] Screenshot is "${screen || appId || 'home'}".`);
-        await new Promise((resolve) => setTimeout(resolve, 1200));
-        const rawAiResponse = getMockResponse(screen || appId);
+        // ── Step 3: Build AI Prompt ───────────────────────────────────────────────
+        const template = CYBERSECURITY_TEMPLATE;
+        const lang = req.body.lang || 'en';
+        let finalPrompt = template.promptText;
+        if (lang === 'mm') {
+            finalPrompt += '\n\nIMPORTANT: You MUST write the entire response fields (explanation, indicators, recommendedActions, attackType) in Myanmar language (Burmese).';
+        }
+        // ── Step 4: Send Image to Gemini Vision ───────────────────────────────────
+        let rawAiResponse;
+        const appId = req.body.appId;
+        if (isApiKeyConfigured) {
+            console.log(`[Mira] Sending screenshot to Gemini Vision API in language: ${lang}...`);
+            rawAiResponse = await sendImageToGemini(file.buffer, file.mimetype, finalPrompt, {
+                systemInstruction: template.systemInstruction,
+                responseSchema: template.responseSchema,
+            });
+            console.log('[Mira] Gemini Vision API response received.');
+        }
+        else {
+            // Demo / Mock mode — returns realistic threat scenarios without an API key
+            console.log(`[Mira] Demo mode active. Returning mock cybersecurity report for app: ${appId || 'unknown'} [lang: ${lang}]...`);
+            await new Promise((resolve) => setTimeout(resolve, 1200)); // simulate latency
+            rawAiResponse = getMockResponse(appId, lang);
+        }
         // ── Step 5: Convert into Clean JSON ──────────────────────────────────────
         console.log('[Mira] Parsing and cleaning security report JSON...');
         const securityReport = cleanAndParseJSON(rawAiResponse);

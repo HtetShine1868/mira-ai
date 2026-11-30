@@ -1,23 +1,145 @@
-import { useState } from 'react';
-import { Menu, Pencil, Mail, Video, ArrowLeft, Archive, Trash2, MoreVertical, Star, Send, X } from 'lucide-react';
-import { Avatar, IconButton, BottomNav } from './MobileUI';
-const MAIL = [
-  {name:'PayPal Security Center',initial:'P',color:'#003087',subject:'Action Required: Your PayPal account has been permanently limited',preview:'We have noticed unusual activity on your account. Verify your identity within 24 hours.',time:'10:42 AM',unread:true},
-  {name:'Google',initial:'G',color:'#4285f4',subject:'Your weekly security checkup',preview:'Take a moment to review your account security settings.',time:'9:18 AM'},
-  {name:'Alex Morgan',initial:'A',color:'#a66bb1',subject:'Coffee this weekend?',preview:'Hey! There’s a new place downtown I think you would love.',time:'Yesterday'},
-  {name:'Design Weekly',initial:'D',color:'#d98758',subject:'A little inspiration for your Monday',preview:'This week: thoughtful interfaces and tiny details.',time:'Yesterday'},
-  {name:'Notion',initial:'N',color:'#333',subject:'Your workspace, all caught up',preview:'Here’s what happened in your workspace this week.',time:'Sun'},
-  {name:'Sarah Chen',initial:'S',color:'#54a695',subject:'Photos from our trip',preview:'Finally sorted through these. So many good memories!',time:'Sat'},
-];
-export default function Gmail(){
- const [selected,setSelected]=useState(null),[query,setQuery]=useState(''),[tab,setTab]=useState('mail'),[compose,setCompose]=useState(false),[folders,setFolders]=useState(false),[starred,setStarred]=useState({}),[sent,setSent]=useState(false);
- return <div className="ma-app" data-mobile-app="gmail" data-mira-screen={tab==='meet'||(selected!==null&&selected!==0)?'safe-mail':selected===0?'gmail-paypal':'gmail-inbox'}>
- {selected===null?<><div className="ma-search"><IconButton icon={Menu} label="Mail folders" onClick={()=>setFolders(!folders)}/><input aria-label="Search mail" placeholder="Search in mail" value={query} onChange={e=>setQuery(e.target.value)}/><Avatar size={32} color="#965ba5">M</Avatar></div>
- {folders&&<div className="ma-notice">{['All inboxes','Primary','Starred','Sent','Drafts'].map(f=><button key={f} className="block py-2 w-full text-left" onClick={()=>{setQuery(f==='Starred'?'__starred':'');setFolders(false)}}>{f}</button>)}</div>}
- <div className="ma-scroll">{tab==='meet'?<div className="ma-notice"><Video size={40}/><h2 className="text-xl mt-4">Meet, together</h2><p className="mt-2">Your meetings will appear here.</p></div>:<><p className="ma-section-title">PRIMARY</p>{sent&&<div className="ma-notice">Message saved to Sent in this demo.</div>}{MAIL.filter((m,i)=>query==='__starred'?starred[i]:`${m.name} ${m.subject}`.toLowerCase().includes(query.toLowerCase())).map(m=>{const i=MAIL.indexOf(m);return <div key={m.name} className="flex items-start"><button className="ma-mail" onClick={()=>setSelected(i)}><Avatar color={m.color}>{m.initial}</Avatar><div className="ma-row-main"><div className="flex justify-between gap-2"><strong>{m.name}</strong><small className="whitespace-nowrap text-[10px]">{m.time}</small></div><p className={m.unread?'font-semibold text-gray-800':''}>{m.subject}</p><p>{m.preview}</p></div></button><button aria-label={`Star ${m.name}`} onClick={()=>setStarred(s=>({...s,[i]:!s[i]}))} className="pr-3 pt-12"><Star size={17} fill={starred[i]?'#fbbc04':'none'} color={starred[i]?'#fbbc04':'#888'}/></button></div>})}</>}</div><button className="ma-fab" onClick={()=>setCompose(true)}><Pencil size={22}/>Compose</button><BottomNav value={tab} onChange={setTab} items={[{id:'mail',label:'Mail',icon:Mail},{id:'meet',label:'Meet',icon:Video}]}/></>:<>
- <div className="ma-top"><IconButton icon={ArrowLeft} label="Back to inbox" onClick={()=>setSelected(null)}/><div className="flex-1"/><IconButton icon={Archive} label="Archive message" onClick={()=>setSelected(null)}/><IconButton icon={Trash2} label="Delete message" onClick={()=>setSelected(null)}/><IconButton icon={Mail} label="Mark unread" onClick={()=>setSelected(null)}/><IconButton icon={MoreVertical} label="Message options" onClick={()=>setFolders(!folders)}/></div>
- <div className="ma-scroll ma-message"><h1>{MAIL[selected].subject} <span className="text-[10px] bg-gray-100 rounded px-2 py-1">Inbox</span></h1><div className="flex gap-3 items-center"><Avatar color={MAIL[selected].color}>{MAIL[selected].initial}</Avatar><div className="min-w-0"><strong className="text-[12px]">{MAIL[selected].name}</strong><p className="ma-muted">{MAIL[selected].time} · to me</p></div><IconButton icon={Star} label="Star message" onClick={()=>setStarred(s=>({...s,[selected]:!s[selected]}))}/></div>
- {selected===0?<><p className="text-[10px] text-gray-500 mt-3 break-all">service@paypal-secure-alert.net</p><article className="ma-email-body"><header>Pay<span className="text-[#44b6eb]">Pal</span></header><div><strong>Hello, valued customer,</strong><p className="mt-3">We have noticed unusual activity originating from your PayPal account. We have temporarily limited your account access until you verify your identity.</p><div className="ma-warning"><b>Account Limitation Notice</b><p>Suspicious login from Lagos, Nigeria. Your account will be permanently closed in 24 hours.</p></div><p>Provide the following to restore your account:</p>{['Full legal name','Date of birth','Social Security Number','Credit card number'].map(s=><div key={s} className="ma-input-mock">{s}</div>)}<button className="ma-pill w-full mt-5" onClick={()=>setCompose(true)}>Restore My Account</button><p className="text-[10px] text-gray-400 mt-3 break-all">https://paypal-account-restore.secure-verify-now.xyz/auth</p></div></article></>:<p className="mt-6">{MAIL[selected].preview}</p>}<button onClick={()=>setCompose(true)} className="border rounded-full px-6 py-2 mt-6">Reply</button></div></>}
- {compose&&<div className="ma-sheet"><header className="ma-top"><IconButton icon={X} label="Close compose" onClick={()=>setCompose(false)}/><strong className="flex-1">Compose</strong><IconButton icon={Send} label="Send demo message" onClick={()=>{setCompose(false);setSelected(null);setSent(true)}}/></header><label>From <small className="text-gray-500">me@gmail.com</small></label><label><input placeholder="To" aria-label="Recipient"/></label><label><input placeholder="Subject" aria-label="Subject"/></label><textarea placeholder="Compose email" aria-label="Message body"/></div>}
- </div>;
+import React from 'react';
+
+/**
+ * Gmail Mobile App Simulation — Modern Mobile Gmail layout for phone screens
+ */
+export default function Gmail() {
+  return (
+    <div className="flex flex-col h-full bg-[#f8faef] text-gray-900 font-sans overflow-hidden select-none relative">
+
+      {/* ══ Mobile Top Search Bar ══ */}
+      <div className="px-3 pt-2 pb-1 bg-[#f8faef] flex-shrink-0">
+        <div className="bg-[#e9eef6] rounded-full px-3 py-2 flex items-center justify-between shadow-sm border border-gray-200/50">
+          <div className="flex items-center gap-2.5 flex-1 min-w-0">
+            <button className="text-gray-600 hover:text-gray-900 p-0.5">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+            </button>
+            <span className="text-xs text-gray-600 font-medium truncate">Search in mail</span>
+          </div>
+          <div className="w-7 h-7 rounded-full bg-[#003087] text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
+            P
+          </div>
+        </div>
+      </div>
+
+      {/* ══ Mobile Email Detail Header Bar ══ */}
+      <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200/60 bg-[#f8faef] flex-shrink-0">
+        <div className="flex items-center gap-2">
+          <button className="text-gray-700 hover:text-black p-1">
+            <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          </button>
+          <span className="text-xs font-bold text-gray-800">Inbox</span>
+        </div>
+
+        {/* Action icons */}
+        <div className="flex items-center gap-3 text-gray-600">
+          <button className="hover:text-gray-900"><svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z"/></svg></button>
+          <button className="hover:text-gray-900"><svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12l1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
+          <button className="hover:text-gray-900"><svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></button>
+          <button className="hover:text-gray-900"><svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+        </div>
+      </div>
+
+      {/* ══ Email Body Content ══ */}
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 bg-white">
+        
+        {/* Subject */}
+        <div className="flex items-start justify-between gap-2">
+          <h1 className="text-base font-semibold text-gray-900 leading-snug">
+            ⚠️ Action Required: Your PayPal account has been permanently limited
+          </h1>
+          <button className="text-gray-400 hover:text-amber-500 mt-1 flex-shrink-0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </button>
+        </div>
+
+        {/* Sender Info Row */}
+        <div className="flex items-center gap-3 py-1">
+          <div className="w-9 h-9 rounded-full bg-[#003087] text-white font-bold flex items-center justify-center text-sm flex-shrink-0">
+            P
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-gray-900 truncate">PayPal Security Center</span>
+              <span className="text-[10px] text-gray-500 flex-shrink-0">7:12 AM</span>
+            </div>
+            <p className="text-[11px] text-gray-500 truncate">to me ▾</p>
+          </div>
+        </div>
+
+        {/* Email Content Box */}
+        <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm mt-2">
+          
+          {/* Header Banner */}
+          <div className="bg-[#003087] px-4 py-3 flex items-center gap-2">
+            <span className="text-lg font-bold text-white italic">Pay</span>
+            <span className="text-lg font-bold text-[#009cde] italic">Pal</span>
+          </div>
+
+          <div className="p-4 space-y-3 bg-white text-xs leading-relaxed text-gray-700">
+            <p className="font-semibold text-gray-900">Hello, valued customer,</p>
+            
+            <p>
+              We noticed <strong className="text-gray-900">unusual activity</strong> on your account. Access has been <strong className="text-red-600">temporarily limited</strong> until you verify your identity.
+            </p>
+
+            {/* Alert Box */}
+            <div className="bg-amber-50 border border-amber-300 rounded-lg p-3 space-y-1 text-[11px]">
+              <p className="font-bold text-amber-800 flex items-center gap-1.5">
+                <span>⚠️</span> Account Limitation Notice
+              </p>
+              <ul className="text-amber-900 space-y-0.5 pl-3 list-disc">
+                <li>Login attempt from <strong>Lagos, Nigeria (IP 45.33.32.156)</strong></li>
+                <li>3 failed password attempts</li>
+              </ul>
+            </div>
+
+            <p className="text-red-600 font-semibold text-[11px]">
+              Restore your account within 24 hours to prevent permanent account suspension.
+            </p>
+
+            {/* Fake Verification Input Fields */}
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-2">
+              <p className="font-bold text-[11px] text-gray-800">Verification Details Required</p>
+              <div className="space-y-1.5">
+                <div>
+                  <label className="text-[10px] text-gray-500">Full Name</label>
+                  <div className="bg-white border border-gray-300 rounded px-2 py-1 text-[11px] text-gray-400">Enter full legal name</div>
+                </div>
+                <div>
+                  <label className="text-[10px] text-gray-500">Credit Card & CVV</label>
+                  <div className="bg-red-50 border border-red-300 rounded px-2 py-1 text-[11px] text-red-400">XXXX XXXX XXXX XXXX</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Phishing CTA Button */}
+            <div className="pt-2 text-center">
+              <a href="#" onClick={e => e.preventDefault()}
+                 className="inline-block bg-[#0070ba] text-white font-bold px-6 py-2.5 rounded-full text-xs shadow hover:bg-[#005ea6]">
+                Restore My Account Now
+              </a>
+              <p className="text-[9px] text-gray-400 font-mono mt-1.5 truncate">
+                https://paypal-account-restore.secure-verify-now.xyz/auth
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Mobile Action Buttons */}
+        <div className="flex items-center gap-2 pt-2 pb-6">
+          <button className="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-full border border-gray-300 flex items-center justify-center gap-1.5">
+            <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg>
+            Reply
+          </button>
+          <button className="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-full border border-gray-300 flex items-center justify-center gap-1.5">
+            <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5"><path d="M12 8V4l8 8-8 8v-4H4V8z"/></svg>
+            Forward
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  );
 }

@@ -1,14 +1,89 @@
-import { PHOTO } from './photos';
-import { useState } from 'react';
-import { Heart, Send, MessageCircle, Bookmark, Home, Search, PlusSquare, Film, User, MoreHorizontal, X } from 'lucide-react';
-import { IconButton, Avatar, BottomNav } from './MobileUI';
-export default function SocialMedia(){
- const [liked,setLiked]=useState({}),[saved,setSaved]=useState({}),[tab,setTab]=useState('home'),[story,setStory]=useState(null),[comments,setComments]=useState(null),[draft,setDraft]=useState(''),[replies,setReplies]=useState([]);
- const posts=[{user:'john_dev',color:'#975caa',initial:'J',photo:PHOTO.forest,caption:'A little fresh air, a little perspective. 🌿',likes:'1,842'},{user:'free_giveaway_official',color:'#ef9d4d',initial:'🎁',scam:true,caption:'WIN a FREE iPhone 16 Pro MAX! Follow, like and claim at iphone-giveaway-2026.xyz. Only 2 hours left!',likes:'12,431'}];
- return <div className="ma-app" data-mobile-app="social" data-mira-screen={(typeof story==='string'&&/prize|giveaway/i.test(story))||(['home','search','reels'].includes(tab)&&!story&&comments===null)?'social-giveaway':'safe-social'}><header className="ma-top"><span className="ig-wordmark flex-1 pl-2">Instagram</span><IconButton icon={Heart} label="Notifications" onClick={()=>setTab('activity')}/><IconButton icon={Send} label="Direct messages" onClick={()=>setTab('messages')}/></header><div className="ma-scroll">
- {['home','search','reels'].includes(tab)?<><div className="ig-stories">{['Your story','alex_k','sarah_m','mike.j','emma_w'].map((name,i)=><button key={name} className="ig-story" onClick={()=>setStory(name)}><span><Avatar size={54} color={['#bcb1ca','#8da8ac','#ae927f','#8494b7','#bc9b97'][i]}>{i===0?'+':name[0].toUpperCase()}</Avatar></span>{name}</button>)}</div>{posts.map((p,i)=><article className="ig-post" key={p.user}><div className="ma-row ig-post-header"><Avatar size={34} color={p.color}>{p.initial}</Avatar><div className="ma-row-main"><strong>{p.user} {p.scam&&<span className="text-blue-500">✓</span>}</strong><p>{p.scam?'Sponsored':'Yangon, Myanmar'}</p></div><IconButton icon={MoreHorizontal} label="Post options" onClick={()=>setSaved(s=>({...s,[i]:!s[i]}))}/></div>{p.scam?<div className="ig-giveaway"><p className="text-xs tracking-widest">EXCLUSIVE GIVEAWAY</p><h2>iPhone 16<br/>Pro MAX</h2><p className="text-sm">Your next upgrade. Completely free.</p><button className="bg-white text-purple-700 rounded-full py-2 px-5 self-center text-xs font-bold" onClick={()=>setStory('Claim your prize at iphone-giveaway-2026.xyz')}>Claim your prize →</button></div>:<img src={p.photo} alt="Misty green valley at sunrise" loading="lazy"/>}<div className="ig-actions"><IconButton icon={Heart} label={liked[i]?'Unlike post':'Like post'} active={liked[i]} onClick={()=>setLiked(s=>({...s,[i]:!s[i]}))}/><IconButton icon={MessageCircle} label="View comments" onClick={()=>setComments(i)}/><IconButton icon={Send} label="Share post" onClick={()=>setStory('Post shared to your story in this demo')}/><span className="flex-1"/><IconButton icon={Bookmark} label={saved[i]?'Unsave post':'Save post'} active={saved[i]} onClick={()=>setSaved(s=>({...s,[i]:!s[i]}))}/></div><div className="ig-caption"><strong>{liked[i]?'You and others':p.likes} likes</strong><p className="mt-1"><b>{p.user}</b> {p.caption}</p><button className="text-gray-500 mt-2" onClick={()=>setComments(i)}>View all comments</button><p className="text-gray-400 text-[10px] mt-2">2 hours ago</p></div></article>)}</>:<div className="p-5"><h1 className="text-xl font-semibold mb-4">{tab==='messages'?'Messages':tab==='activity'?'Notifications':tab==='create'?'Create a post':'Your profile'}</h1><div className="ma-notice">{tab==='messages'?'Alex: Did you see the photos?':tab==='activity'?'alex_k liked your photo.':tab==='create'?'Your photo library is empty in this demo.':'you_user · 12 posts · 248 followers'}</div></div>}</div>
- <BottomNav value={tab} onChange={setTab} items={[{id:'home',label:'Home',icon:Home},{id:'search',label:'Explore',icon:Search},{id:'create',label:'Create',icon:PlusSquare},{id:'reels',label:'Reels',icon:Film},{id:'profile',label:'Profile',icon:User}]}/>
- {story&&<div className="ma-sheet bg-[#31234a] text-white justify-center text-center p-6"><IconButton icon={X} label="Close story" onClick={()=>setStory(null)}/><p className="text-xl mt-10">{story}</p><img className="rounded-2xl mt-8 aspect-square object-cover" src={PHOTO.mountain} alt="Mountain landscape"/></div>}
- {comments!==null&&<div className="ma-sheet"><header className="ma-top"><strong className="flex-1">Comments</strong><IconButton icon={X} label="Close comments" onClick={()=>setComments(null)}/></header><div className="ma-scroll p-5"><p><b>alex_k</b> Such a great shot 🙌</p>{replies.map((r,i)=><p className="mt-4" key={i}><b>you_user</b> {r}</p>)}</div><form className="tg-compose" onSubmit={e=>{e.preventDefault();if(draft.trim()){setReplies(r=>[...r,draft]);setDraft('')}}}><input aria-label="Add a comment" placeholder="Add a comment…" value={draft} onChange={e=>setDraft(e.target.value)}/><button className="text-blue-600 pr-4">Post</button></form></div>}
- </div>
+import React, { useState } from 'react';
+
+/**
+ * Mobile Social Media Simulation — Mobile Instagram UI fitting Phone Screen
+ */
+export default function SocialMedia() {
+  const [liked, setLiked] = useState({});
+
+  return (
+    <div className="flex flex-col h-full bg-white text-gray-900 font-sans overflow-hidden select-none relative">
+
+      {/* ══ Mobile Instagram Header ══ */}
+      <div className="px-4 py-2.5 bg-white border-b border-gray-200 flex items-center justify-between flex-shrink-0">
+        <span className="text-xl font-bold italic tracking-tight text-gray-900 font-serif">Instagram</span>
+        <div className="flex items-center gap-4 text-gray-800">
+          {/* Heart icon */}
+          <button className="hover:text-red-500">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          {/* Messenger icon */}
+          <button className="hover:text-blue-500">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      {/* ══ Mobile Feed ══ */}
+      <div className="flex-1 overflow-y-auto space-y-4 py-2 bg-gray-50">
+        
+        {/* Scam Post Card */}
+        <div className="bg-white border-y sm:border border-gray-200 shadow-sm">
+          {/* Post Header */}
+          <div className="flex items-center justify-between px-3 py-2">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-yellow-400 to-red-500 p-0.5">
+                <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-xs">
+                  🎁
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center gap-1">
+                  <span className="text-xs font-bold text-gray-900">free_giveaway_official</span>
+                  <span className="text-[10px] bg-blue-500 text-white rounded-full w-3 h-3 flex items-center justify-center">✓</span>
+                </div>
+                <span className="text-[9px] text-gray-400">Sponsored</span>
+              </div>
+            </div>
+            <button className="text-gray-500">•••</button>
+          </div>
+
+          {/* Post Image Banner (SCAM GIVEAWAY) */}
+          <div className="bg-gradient-to-tr from-purple-700 via-indigo-800 to-blue-900 p-6 text-center text-white space-y-2 relative overflow-hidden">
+            <div className="text-3xl">📱 🎁 💸</div>
+            <h3 className="text-base font-extrabold text-amber-300 uppercase tracking-wide">
+              Official Crypto Giveaway
+            </h3>
+            <p className="text-xs font-semibold text-gray-100">
+              Send 0.1 BTC to receive 0.2 BTC back instantly!
+            </p>
+            <div className="inline-block bg-white/20 backdrop-blur border border-white/30 rounded-lg px-3 py-1 text-[10px] font-mono">
+              Wallet: 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
+            </div>
+          </div>
+
+          {/* Post Actions */}
+          <div className="px-3 py-2 space-y-1.5">
+            <div className="flex items-center justify-between text-gray-800">
+              <div className="flex items-center gap-3">
+                <button onClick={() => setLiked(l => ({ ...l, scam: !l.scam }))}>
+                  {liked.scam ? '❤️' : '🤍'}
+                </button>
+                <span>💬</span>
+                <span>✈️</span>
+              </div>
+              <span>🔖</span>
+            </div>
+
+            <p className="text-xs font-bold text-gray-900">12,431 likes</p>
+            <p className="text-xs text-gray-800">
+              <strong className="font-bold">free_giveaway_official</strong> 🎉 Send 0.1 BTC to get 0.2 BTC back! Only 10 spots left! Click link: <span className="text-blue-600 underline">crypto-double-btc.xyz/giveaway</span>
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  );
 }

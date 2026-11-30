@@ -1,223 +1,281 @@
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Bell, ChevronDown, Globe2, History, Lightbulb, Link2, MessageCircle, Plus, Send, ShieldCheck, TriangleAlert, Zap } from 'lucide-react';
-import MiraMascot from '../components/mira/MiraMascot';
-import './Landing.css';
+import { GhostMascotSafe } from '../components/MiraLogos';
 
-const COPY = {
-  en: {
-    badge: 'Cyber Safety Companion', title: 'Stay Safer Online', with: 'with', name: 'MiraShield AI',
-    description: 'An AI-powered companion that helps you detect scams, understand online risks, and get instant guidance — in Myanmar and English.',
-    try: 'Try MiraShield AI Free', next: 'Next', back: 'Back',
-    navHome: 'Home', navFeatures: 'Features', navHow: 'How It Works', navAbout: 'About',
-    scan: 'Scan & Detect', chat: 'Ask Anytime', risk: 'Risk Alerts',
-    featureTitle: 'Everything you need for a safer digital life',
-    featureLead: 'Simple tools, clear answers, and real-time protection — all in one place.',
-    features: [
-      ['Scam Detection', 'Quickly check links, messages, and offers for potential scams.'],
-      ['AI Chat', 'Ask Mira anything about online safety.'],
-      ['Instant Access', 'Use anytime — no app store required.'],
-      ['Multi-Language', 'Available in English and Myanmar (မြန်မာ).'],
-    ],
-    chatTitle: 'Chat with Mira',
-    chatLead: 'Ask about a link. Mira answers with the risk, and why.',
-    chatYou: 'Is this link safe?',
-    chatLink: 'https://usdt-telegram-claim.xyz/verify',
-    chatRisk: 'High Risk',
-    chatVerdict: 'This link is likely a scam.',
-    chatPoints: [
-      'Imitates a legitimate Telegram reward.',
-      'Asks for your card or wallet details.',
-      'Do not enter any personal information.',
-    ],
-    chatAsk: 'Ask Mira anything...',
-    newChat: 'New Chat', navChat: 'Chat', navScan: 'Scan Link', navTips: 'Safety Tips', navHistory: 'History',
-    learn: 'Learn More', report: 'Report', when: '10:16 AM',
-    howTitle: 'How Mira checks a screen',
-    howLead: 'Four steps, from the page you are looking at to a clear answer.',
-    howSteps: [
-      ['Open the demo', 'Try MiraShield AI Free opens a phone with everyday apps.'],
-      ['Scan the screen', 'Mira reads the page that is open, such as mail, chat, or a video.'],
-      ['See the result', 'A normal screen stays safe. A scam with proof shows the warning and the reason.'],
-      ['Ask a follow-up', 'The chat explains the link or message in English or Myanmar.'],
-    ],
-    aboutTitle: 'About Mira',
-    aboutLead: 'A cyber safety companion for English and Myanmar.',
-    aboutBody: 'Mira looks at the screen in front of you and explains online risk in plain language. A warning appears only after a scan finds proof, such as a fake payment page or a prize message. Everything else stays calm. This site introduces Mira. The demo is where you try a scan.',
-    langTitle: 'Select Language',
-    langLead: 'The page and the demo follow the language you choose.',
-    englishNote: 'Use English interface',
-    myanmarNote: 'မြန်မာလို သုံးမည်',
-  },
-  mm: {
-    badge: 'အွန်လိုင်းလုံခြုံရေး အဖော်', title: 'အွန်လိုင်းမှာ ပိုလုံခြုံစေဖို့', with: '', name: 'MiraShield AI',
-    description: 'လိမ်လည်မှုများကို ရှာဖွေပြီး အွန်လိုင်းအန္တရာယ်များကို နားလည်စေရန် ကူညီပေးမည့် AI အဖော် — မြန်မာနှင့် အင်္ဂလိပ်ဘာသာဖြင့် လမ်းညွှန်ချက်များ ချက်ချင်းရယူပါ။',
-    try: 'MiraShield AI ကို အခမဲ့သုံးမည်', next: 'နောက်တစ်ခု', back: 'နောက်သို့',
-    navHome: 'ပင်မ', navFeatures: 'လုပ်ဆောင်ချက်', navHow: 'အသုံးပြုပုံ', navAbout: 'အကြောင်း',
-    scan: 'စစ်ဆေးရှာဖွေမည်', chat: 'အချိန်မရွေး မေးပါ', risk: 'အန္တရာယ် သတိပေးချက်',
-    featureTitle: 'ပိုလုံခြုံတဲ့ ဒစ်ဂျစ်တယ်ဘဝအတွက် လိုအပ်သမျှ',
-    featureLead: 'ရိုးရှင်းတဲ့ ကိရိယာ၊ ရှင်းလင်းတဲ့ အဖြေ၊ ချက်ချင်း ကာကွယ်မှု။',
-    features: [
-      ['လိမ်လည်မှု စစ်ဆေးခြင်း', 'လင့်၊ မက်ဆေ့နှင့် ကမ်းလှမ်းချက်များကို စစ်ဆေးပါ။'],
-      ['AI စကားပြော', 'အွန်လိုင်းလုံခြုံရေးကို မီရာကို မေးပါ။'],
-      ['ချက်ချင်း အသုံးပြုနိုင်', 'အက်ပ်စတိုး မလိုဘဲ အချိန်မရွေး သုံးနိုင်သည်။'],
-      ['ဘာသာစကား နှစ်မျိုး', 'အင်္ဂလိပ်နှင့် မြန်မာဘာသာဖြင့် ရနိုင်သည်။'],
-    ],
-    chatTitle: 'မီရာနှင့် စကားပြော',
-    chatLead: 'လင့်တစ်ခုအကြောင်း မေးပါ။ မီရာက အန္တရာယ်နဲ့ အကြောင်းရင်းကို ပြန်ဖြေသည်။',
-    chatYou: 'ဒီလင့် လုံခြုံပါသလား။',
-    chatLink: 'https://usdt-telegram-claim.xyz/verify',
-    chatRisk: 'အန္တရာယ် မြင့်',
-    chatVerdict: 'ဒီလင့်က လိမ်လည်မှု ဖြစ်နိုင်သည်။',
-    chatPoints: [
-      'Telegram ဆုလာဘ်အစစ်လို အယောင်ဆောင်ထားသည်။',
-      'ကတ် သို့မဟုတ် ပိုက်ဆံအိတ် အချက်အလက် တောင်းသည်။',
-      'ကိုယ်ရေးအချက်အလက် မထည့်ပါနှင့်။',
-    ],
-    chatAsk: 'မီရာကို မေးပါ...',
-    newChat: 'စကားအသစ်', navChat: 'စကားပြော', navScan: 'လင့်စစ်မည်', navTips: 'လုံခြုံရေး အကြံ', navHistory: 'မှတ်တမ်း',
-    learn: 'ပိုမိုလေ့လာမည်', report: 'တိုင်ကြားမည်', when: '10:16 AM',
-    howTitle: 'မီရာက မျက်နှာပြင်ကို ဘယ်လိုစစ်သလဲ',
-    howLead: 'ဖွင့်ထားတဲ့ စာမျက်နှာကနေ ရှင်းလင်းတဲ့ အဖြေအထိ အဆင့်လေးဆင့်။',
-    howSteps: [
-      ['နမူနာကို ဖွင့်ပါ', 'မီရာကို အခမဲ့သုံးရင် နေ့စဉ်အက်ပ်တွေပါတဲ့ ဖုန်းပွင့်သည်။'],
-      ['မျက်နှာပြင်ကို စစ်ပါ', 'မေးလ်၊ စကားပြော၊ ဗီဒီယိုလို ဖွင့်ထားတဲ့ စာမျက်နှာကို မီရာက ဖတ်သည်။'],
-      ['ရလဒ်ကို ကြည့်ပါ', 'ပုံမှန်စာမျက်နှာက လုံခြုံသည်။ သက်သေရှိတဲ့ လိမ်လည်မှုမှသာ သတိပေးချက်နဲ့ အကြောင်းရင်း ပေါ်သည်။'],
-      ['ထပ်မေးပါ', 'စကားပြောက လင့် သို့မဟုတ် မက်ဆေ့ကို အင်္ဂလိပ် သို့မဟုတ် မြန်မာလို ရှင်းပြသည်။'],
-    ],
-    aboutTitle: 'မီရာ အကြောင်း',
-    aboutLead: 'အင်္ဂလိပ်နှင့် မြန်မာအတွက် အွန်လိုင်းလုံခြုံရေး အဖော်။',
-    aboutBody: 'မီရာက ရှေ့က မျက်နှာပြင်ကို ကြည့်ပြီး အွန်လိုင်းအန္တရာယ်ကို ရိုးရှင်းတဲ့ စကားလုံးနဲ့ ရှင်းပြသည်။ သတိပေးချက်က စစ်ဆေးပြီး သက်သေတွေ့မှသာ ပေါ်သည်။ ကျန်တာတွေက တည်ငြိမ်နေသည်။ ဒီစာမျက်နှာက မိတ်ဆက်ဖြစ်ပြီး နမူနာထဲမှာ စစ်ဆေးမှုကို စမ်းနိုင်သည်။',
-    langTitle: 'ဘာသာစကား ရွေးပါ',
-    langLead: 'စာမျက်နှာနှင့် နမူနာက ရွေးထားသော ဘာသာစကားအတိုင်း ပြသည်။',
-    englishNote: 'Use English interface',
-    myanmarNote: 'မြန်မာလို သုံးမည်',
-  },
-};
-
-const LAST = 5;
-const PAGES = [
-  ['navHome', 0],
-  ['navFeatures', 1],
-  ['navHow', 2],
-  ['navAbout', 3],
-];
-
-function BrandMark({ size = 28 }) {
-  return <span className="landing-brand-mark" aria-hidden="true"><span className="landing-brand-mascot"><MiraMascot emotion="happy" size={size} /></span></span>;
-}
-
+/**
+ * Home — Mira AI onboarding splash with two tabs:
+ *   1. Language selection
+ *   2. Add to Phone (PWA install guide)
+ */
 export default function Home() {
+  const [activeTab, setActiveTab]     = useState('language');   // 'language' | 'install'
+  const [selectedLang, setSelectedLang] = useState('en');
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [installed, setInstalled]     = useState(false);
   const navigate = useNavigate();
-  const [lang, setLang] = useState('en');
-  const [step, setStep] = useState(0);
-  const c = COPY[lang];
-  const start = () => navigate(`/demo?lang=${lang}`);
 
-  return <main className={`landing-page ${lang === 'mm' ? 'landing-myanmar' : ''}`}>
-    <div className="landing-shell">
-      <header className="landing-header">
-        <button className="landing-brand" type="button" onClick={() => setStep(0)}><BrandMark /><span>MiraShield AI</span></button>
-        <nav className="landing-desktop-nav" aria-label="Pages">
-          {PAGES.map(([key, index]) => <button key={key} type="button" className={step === index ? 'current' : ''} onClick={() => setStep(index)}>{c[key]}</button>)}
-        </nav>
-        <div className="landing-header-actions">
-          <label className="landing-language"><Globe2 size={16} /><span className="sr-only">Choose language</span><select aria-label="Choose language" value={lang} onChange={(e) => setLang(e.target.value)}><option value="en">EN</option><option value="mm">MM</option></select><ChevronDown size={14} /></label>
-        </div>
-      </header>
+  /* ── Capture PWA install prompt ──────────────────────────────── */
+  useEffect(() => {
+    const handler = (e) => { e.preventDefault(); setDeferredPrompt(e); };
+    window.addEventListener('beforeinstallprompt', handler);
+    window.addEventListener('appinstalled', () => setInstalled(true));
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
 
-      {step === 0 && <section className="landing-hero" aria-labelledby="landing-title">
-        <div className="landing-copy">
-          <div className="landing-eyebrow"><ShieldCheck size={17} fill="#8c52ed" strokeWidth={1.8} />{c.badge}</div>
-          <h1 id="landing-title">{c.title}<br /><span className="landing-with">{c.with} </span><span className="landing-name">{c.name}</span></h1>
-          <p className="landing-description">{c.description}</p>
-        </div>
-        <div className="landing-visual" role="img" aria-label="Happy Mira mascot with Scan and Detect, Ask Anytime, and Risk Alerts">
-          <div className="landing-ambient-glow" />
-          <div className="landing-orbit landing-orbit-back" />
-          <div className="landing-orbit landing-orbit-front" />
-          <div className="landing-mascot"><MiraMascot emotion="happy" size={410} /></div>
-          <span className="landing-spark landing-spark-one" /><span className="landing-spark landing-spark-two" />
-          <div className="landing-feature-pill landing-feature-scan"><ShieldCheck size={33} fill="#4e8cf6" color="#b9d4ff" /><span>{c.scan}</span></div>
-          <div className="landing-feature-pill landing-feature-chat"><MessageCircle size={27} fill="#9bddff" color="#a6c7fa" /><span>{c.chat}</span></div>
-          <div className="landing-feature-pill landing-feature-risk"><TriangleAlert size={27} fill="#ff9c84" color="#ffc2aa" /><span>{c.risk}</span></div>
-        </div>
-        <div className="landing-cta">
-          <button type="button" className="landing-button landing-primary" onClick={start}>{c.try}<ArrowRight size={21} /></button>
-        </div>
-      </section>}
+  const handleInstall = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice.outcome === 'accepted') setInstalled(true);
+      setDeferredPrompt(null);
+    }
+  };
 
-      {step === 1 && <section className="screen feature-screen" aria-labelledby="feature-title">
-        <h2 id="feature-title">{c.featureTitle}</h2>
-        <p className="story-lead">{c.featureLead}</p>
-        <div className="feature-grid">
-          {c.features.map(([title, text], i) => {
-            const Icon = [ShieldCheck, MessageCircle, Zap, Globe2][i];
-            return <article key={title}><span><Icon size={20} /></span><h3>{title}</h3><p>{text}</p></article>;
-          })}
-        </div>
-      </section>}
+  const handleNext = () => navigate(`/demo?lang=${selectedLang}`);
 
-      {step === 2 && <section className="screen how-screen" aria-labelledby="how-title">
-        <h2 id="how-title">{c.howTitle}</h2>
-        <p className="story-lead">{c.howLead}</p>
-        <ol className="how-list">
-          {c.howSteps.map(([title, text], i) => <li key={title}><span>{i + 1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}
-        </ol>
-      </section>}
+  /* ── Detect iOS for manual install instructions ───────────────── */
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isAndroid = /android/i.test(navigator.userAgent);
 
-      {step === 3 && <section className="screen about-screen" aria-labelledby="about-title">
-        <h2 id="about-title">{c.aboutTitle}</h2>
-        <p className="story-lead">{c.aboutLead}</p>
-        <p className="about-copy">{c.aboutBody}</p>
-        <button type="button" className="landing-button landing-primary section-action" onClick={start}>{c.try}<ArrowRight size={18} /></button>
-      </section>}
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-indigo-950 to-gray-900 text-white flex flex-col relative overflow-hidden">
 
-      {step === 4 && <section className="screen chat-screen" aria-label={c.chatTitle}>
-        <div className="chat-frame">
-          <aside>
-            <div className="chat-brand"><BrandMark size={22} /><b>MiraShield AI</b></div>
-            <div className="chat-new"><Plus size={15} />{c.newChat}</div>
-            <div className="chat-nav current"><MessageCircle size={15} />{c.navChat}</div>
-            <div className="chat-nav"><Link2 size={15} />{c.navScan}</div>
-            <div className="chat-nav"><Lightbulb size={15} />{c.navTips}</div>
-            <div className="chat-nav"><History size={15} />{c.navHistory}</div>
-            <label className="chat-lang"><Globe2 size={14} /><select aria-label="Choose language" value={lang} onChange={(e) => setLang(e.target.value)}><option value="en">English</option><option value="mm">မြန်မာ</option></select><ChevronDown size={12} /></label>
-          </aside>
-          <div className="chat-main">
-            <header>{c.chatTitle}<Bell size={16} /></header>
-            <div className="chat-user"><span>{c.chatYou}</span><small>{c.chatLink}</small></div>
-            <time className="chat-stamp">{c.when}</time>
-            <div className="chat-risk">
-              <div className="chat-risk-title"><span className="chat-mini"><MiraMascot emotion="happy" size={26} /></span><TriangleAlert size={15} />{c.chatRisk}</div>
-              <p>{c.chatVerdict}</p>
-              <ul>{c.chatPoints.map((point) => <li key={point}>{point}</li>)}</ul>
-              <div className="chat-risk-actions"><span>{c.learn}</span><span>{c.report}</span></div>
-            </div>
-            <time className="chat-stamp chat-stamp-left">{c.when}</time>
-            <div className="chat-ask"><span>{c.chatAsk}</span><span className="chat-send" aria-hidden="true"><Send size={14} /></span></div>
+      {/* ── Ambient background glows ────────────────────────────── */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -left-40 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-3xl" />
+        <div className="absolute top-1/3 right-0 w-80 h-80 bg-purple-600/8 rounded-full blur-3xl" />
+        <div className="absolute -bottom-32 left-1/4 w-96 h-96 bg-indigo-500/8 rounded-full blur-3xl" />
+      </div>
+
+      {/* ── App Brand Header ─────────────────────────────────────── */}
+      <header className="relative z-10 flex flex-col items-center pt-14 pb-6 px-6">
+        {/* Ghost mascot in glowing circle */}
+        <div className="relative mb-4">
+          <div className="absolute inset-0 rounded-full bg-indigo-500/30 blur-xl scale-110 animate-pulse" />
+          <div className="relative w-20 h-20 rounded-3xl bg-gradient-to-tr from-indigo-500 via-purple-600 to-pink-500 shadow-2xl shadow-indigo-500/40 flex items-center justify-center p-1.5">
+            <GhostMascotSafe className="w-14 h-14 drop-shadow-lg" />
           </div>
         </div>
-      </section>}
 
-      {step === 5 && <section className="screen lang-panel" aria-labelledby="lang-title">
-        <h2 id="lang-title">{c.langTitle}</h2>
-        <p className="story-lead">{c.langLead}</p>
-        <div className="lang-choices">
-          <button type="button" className={lang === 'en' ? 'lang-option selected' : 'lang-option'} onClick={() => setLang('en')}><b>English</b><small>{c.englishNote}</small><i /></button>
-          <button type="button" className={lang === 'mm' ? 'lang-option selected' : 'lang-option'} onClick={() => setLang('mm')}><b>မြန်မာ</b><small>{c.myanmarNote}</small><i /></button>
-        </div>
-      </section>}
+        <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-100 to-purple-200 bg-clip-text text-transparent">
+          Mira AI
+        </h1>
+        <p className="text-indigo-300/70 text-xs font-semibold tracking-widest uppercase mt-1">
+          Cyber Safety Companion
+        </p>
+      </header>
 
-      <footer className="step-bar">
-        <button type="button" className="landing-button landing-secondary" onClick={() => setStep((n) => Math.max(0, n - 1))} disabled={step === 0}><ArrowLeft size={16} />{c.back}</button>
-        <div className="step-dots" aria-label={`Page ${step + 1} of ${LAST + 1}`}>
-          {Array.from({ length: LAST + 1 }, (_, i) => <button key={i} type="button" className={i === step ? 'current' : ''} aria-label={`Go to page ${i + 1}`} onClick={() => setStep(i)} />)}
+      {/* ── Two-Tab Pill Switcher ──────────────────────────────────── */}
+      <div className="relative z-10 flex justify-center px-6 mb-6">
+        <div className="flex bg-white/[0.06] border border-white/10 rounded-full p-1 gap-1 shadow-inner w-full max-w-sm">
+          <button
+            onClick={() => setActiveTab('language')}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-sm font-bold transition-all duration-300 ${
+              activeTab === 'language'
+                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/30'
+                : 'text-gray-400 hover:text-white'
+            }`}
+          >
+            <span className="text-base">🌐</span>
+            <span>Language</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('install')}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-sm font-bold transition-all duration-300 ${
+              activeTab === 'install'
+                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/30'
+                : 'text-gray-400 hover:text-white'
+            }`}
+          >
+            <span className="text-base">📲</span>
+            <span>Add to Phone</span>
+          </button>
         </div>
-        {step < LAST
-          ? <button type="button" className="landing-button landing-primary" onClick={() => setStep((n) => n + 1)}>{c.next}<ArrowRight size={16} /></button>
-          : <button type="button" className="landing-button landing-primary" onClick={start}>{c.try}<ArrowRight size={16} /></button>}
+      </div>
+
+      {/* ── Tab Content Area ─────────────────────────────────────── */}
+      <main className="relative z-10 flex-1 max-w-sm w-full mx-auto px-6 flex flex-col">
+
+        {/* ════ TAB 1: LANGUAGE ════ */}
+        {activeTab === 'language' && (
+          <div className="flex flex-col gap-4 animate-[slideUp_0.22s_ease-out]">
+            <div className="bg-white/[0.04] backdrop-blur-md border border-white/10 rounded-3xl p-5 shadow-2xl">
+              <h2 className="text-base font-bold text-white mb-0.5">Select Language</h2>
+              <p className="text-xs text-indigo-300/60 mb-5">ဘာသာစကား ရွေးချယ်ပါ</p>
+
+              <div className="space-y-3 mb-6">
+                {/* English */}
+                <button
+                  onClick={() => setSelectedLang('en')}
+                  className={`w-full flex items-center gap-4 p-4 rounded-2xl border transition-all duration-200 text-left ${
+                    selectedLang === 'en'
+                      ? 'bg-gradient-to-r from-indigo-600/25 to-purple-600/20 border-indigo-500 shadow-lg shadow-indigo-500/15'
+                      : 'bg-white/[0.02] border-white/8 hover:border-white/20'
+                  }`}
+                >
+                  <span className="text-2xl">🇬🇧</span>
+                  <div className="flex-1">
+                    <p className="font-bold text-sm text-white">English</p>
+                    <p className="text-xs text-gray-400 mt-0.5">Use English interface</p>
+                  </div>
+                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${selectedLang === 'en' ? 'border-indigo-400 bg-indigo-500' : 'border-gray-600'}`}>
+                    {selectedLang === 'en' && <div className="w-2 h-2 rounded-full bg-white" />}
+                  </div>
+                </button>
+
+                {/* Myanmar */}
+                <button
+                  onClick={() => setSelectedLang('mm')}
+                  className={`w-full flex items-center gap-4 p-4 rounded-2xl border transition-all duration-200 text-left ${
+                    selectedLang === 'mm'
+                      ? 'bg-gradient-to-r from-indigo-600/25 to-purple-600/20 border-indigo-500 shadow-lg shadow-indigo-500/15'
+                      : 'bg-white/[0.02] border-white/8 hover:border-white/20'
+                  }`}
+                >
+                  <span className="text-2xl">🇲🇲</span>
+                  <div className="flex-1">
+                    <p className="font-bold text-sm text-white">မြန်မာဘာသာ</p>
+                    <p className="text-xs text-gray-400 mt-0.5">မြန်မာစာဖြင့် သုံးမည်</p>
+                  </div>
+                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${selectedLang === 'mm' ? 'border-indigo-400 bg-indigo-500' : 'border-gray-600'}`}>
+                    {selectedLang === 'mm' && <div className="w-2 h-2 rounded-full bg-white" />}
+                  </div>
+                </button>
+              </div>
+
+              <button
+                onClick={handleNext}
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600
+                  hover:shadow-lg hover:shadow-indigo-500/30 hover:scale-[1.02] active:scale-[0.98]
+                  transition-all duration-200 font-bold text-sm"
+              >
+                {selectedLang === 'en' ? 'Get Started →' : 'စတင်အသုံးပြုမည် →'}
+              </button>
+            </div>
+
+            {/* Skip to demo hint */}
+            <p className="text-center text-xs text-gray-500">
+              Tap <span className="text-indigo-400 font-semibold">📲 Add to Phone</span> to install Mira on your device
+            </p>
+          </div>
+        )}
+
+        {/* ════ TAB 2: ADD TO PHONE ════ */}
+        {activeTab === 'install' && (
+          <div className="flex flex-col gap-4 animate-[slideUp_0.22s_ease-out]">
+
+            {/* Install Card */}
+            <div className="bg-white/[0.04] backdrop-blur-md border border-white/10 rounded-3xl p-5 shadow-2xl">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center flex-shrink-0 shadow-lg">
+                  <GhostMascotSafe className="w-8 h-8" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-white">Mira AI</h2>
+                  <p className="text-xs text-indigo-300/70">mira-ai.app</p>
+                </div>
+                {installed ? (
+                  <span className="ml-auto text-xs bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 px-3 py-1 rounded-full font-semibold">
+                    ✓ Installed
+                  </span>
+                ) : deferredPrompt ? (
+                  <button
+                    onClick={handleInstall}
+                    className="ml-auto px-4 py-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold rounded-full shadow-md hover:scale-105 active:scale-95 transition-all"
+                  >
+                    Install
+                  </button>
+                ) : null}
+              </div>
+
+              {/* Feature pills */}
+              <div className="flex flex-wrap gap-2 mb-4">
+                {['Works Offline', 'No App Store', 'Instant Access', 'Home Screen Icon'].map(f => (
+                  <span key={f} className="text-[10px] font-semibold bg-indigo-500/15 border border-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full">
+                    {f}
+                  </span>
+                ))}
+              </div>
+
+              <p className="text-xs text-gray-400 leading-relaxed">
+                Add Mira to your phone's home screen for instant one-tap access — just like a native app, without needing the App Store.
+              </p>
+            </div>
+
+            {/* Step-by-step install guides */}
+            {isIOS && (
+              <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-4 space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-wider text-indigo-300">📱 iPhone / iPad</h3>
+                {[
+                  { icon: '1️⃣', text: 'Tap the Share icon at the bottom of Safari  ⬆' },
+                  { icon: '2️⃣', text: 'Scroll down and tap "Add to Home Screen"' },
+                  { icon: '3️⃣', text: 'Tap "Add" in the top-right corner' },
+                  { icon: '4️⃣', text: 'Mira appears on your home screen instantly!' },
+                ].map(({ icon, text }) => (
+                  <div key={text} className="flex items-start gap-3 text-xs text-gray-300">
+                    <span className="flex-shrink-0">{icon}</span>
+                    <span>{text}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {(isAndroid || !isIOS) && (
+              <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-4 space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-wider text-indigo-300">🤖 Android</h3>
+                {[
+                  { icon: '1️⃣', text: 'Open Chrome and tap the ⋮ menu (top-right)' },
+                  { icon: '2️⃣', text: 'Tap "Add to Home screen"' },
+                  { icon: '3️⃣', text: 'Confirm by tapping "Add"' },
+                  { icon: '4️⃣', text: 'Mira icon appears on your home screen!' },
+                ].map(({ icon, text }) => (
+                  <div key={text} className="flex items-start gap-3 text-xs text-gray-300">
+                    <span className="flex-shrink-0">{icon}</span>
+                    <span>{text}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* What you get section */}
+            <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-4">
+              <h3 className="text-xs font-black uppercase tracking-wider text-indigo-300 mb-3">✨ What You Get</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { icon: '🛡️', label: 'Scam Detection', desc: 'Scan any screen instantly' },
+                  { icon: '🤖', label: 'AI Chat', desc: 'Ask Mira anything' },
+                  { icon: '⚡', label: 'Fast Access', desc: '1-tap from home screen' },
+                  { icon: '🔒', label: 'Private', desc: 'No data stored' },
+                ].map(({ icon, label, desc }) => (
+                  <div key={label} className="flex items-start gap-2 p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
+                    <span className="text-base flex-shrink-0">{icon}</span>
+                    <div>
+                      <p className="text-[11px] font-bold text-white">{label}</p>
+                      <p className="text-[10px] text-gray-400">{desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Continue to app */}
+            <button
+              onClick={handleNext}
+              className="w-full py-3.5 rounded-2xl bg-white/10 border border-white/15 text-white text-sm font-bold
+                hover:bg-white/15 active:scale-[0.98] transition-all"
+            >
+              Skip & Open Demo →
+            </button>
+          </div>
+        )}
+      </main>
+
+      {/* ── Footer ────────────────────────────────────────────────── */}
+      <footer className="relative z-10 text-center py-6 mt-4 border-t border-white/5 flex-shrink-0">
+        <p className="text-[10px] text-gray-600">
+          © {new Date().getFullYear()} Mira AI · Hackathon Prototype · Powered by Gemini Vision
+        </p>
       </footer>
     </div>
-  </main>;
+  );
 }

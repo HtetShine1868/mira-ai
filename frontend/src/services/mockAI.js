@@ -173,6 +173,10 @@ export async function analyzeContent(input = '', type = 'url') {
   }
 
   // Unknown or screenshot: use demo rotation
+  // 'news' app is always SAFE — used to demonstrate safe state
+  if (type === 'screenshot' && typeof input === 'object' && input?.appId === 'news') {
+    return SCENARIOS.safe;
+  }
   const key = DEMO_ROTATION[demoIndex % DEMO_ROTATION.length];
   demoIndex++;
   return SCENARIOS[key];

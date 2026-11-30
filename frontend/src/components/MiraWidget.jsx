@@ -10,18 +10,50 @@ import { useMiraEmotion } from './mira/useMiraEmotion';
 import { QUICK_QUESTIONS } from '../services/mockAI';
 import { RISK_COLORS } from '../types/analysis';
 import { getTranslation } from '../utils/translations';
+import { RenderMiraLogo } from './MiraLogos';
 
 const POSITION_KEY = 'mira-widget-offset';
 
 /**
- * MiraWidget — Floating cybersecurity assistant widget.
- *
- * Phase 1 (summary): Full rich risk report — explanation, indicators,
- *   recommended actions, severity grid — with question bubbles + chat input.
- * Phase 2 (chat): Slides in from the right. Mira answers and you can keep chatting.
+ * State-aware Mira Widget Floating Logos Configuration.
  */
-export default function MiraWidget({ activeApp, lang }) {
+export const DEFAULT_MIRA_LOGOS = {
+  normal: {
+    label: 'Mira AI',
+    bg: 'bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500',
+    ring: 'ring-white/30',
+    glow: 'shadow-indigo-500/50',
+    img: null,
+  },
+  searching: {
+    label: 'Scanning...',
+    bg: 'bg-gradient-to-tr from-purple-600 via-indigo-600 to-cyan-500',
+    ring: 'ring-purple-400/60 animate-pulse',
+    glow: 'shadow-purple-500/60',
+    img: null,
+  },
+  safe: {
+    label: 'Safe Screen',
+    bg: 'bg-gradient-to-tr from-emerald-500 via-teal-600 to-green-600',
+    ring: 'ring-emerald-300/60',
+    glow: 'shadow-emerald-500/50',
+    img: null,
+  },
+  danger: {
+    label: 'Threat Detected',
+    bg: 'bg-gradient-to-tr from-red-600 via-rose-600 to-amber-600',
+    ring: 'ring-red-400/80 animate-bounce',
+    glow: 'shadow-red-500/70',
+    img: null,
+  },
+};
+
+/**
+ * MiraWidget — Resizable floating cybersecurity assistant widget.
+ */
+export default function MiraWidget({ activeApp, lang, customLogos = {} }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isCompact, setIsCompact] = useState(false); // Resizability compact mode toggle
   const [phase, setPhase] = useState('idle'); // 'idle' | 'summary' | 'chat'
   const [chatInitialQuestion, setChatInitialQuestion] = useState('');
   const [chatInputValue, setChatInputValue] = useState('');
@@ -79,6 +111,16 @@ export default function MiraWidget({ activeApp, lang }) {
       ? phase === 'chat' ? 'chat' : 'summary'
       : 'idle';
 
+  /* ── State-Aware Logo Calculation ──────────────────────────────── */
+  const logoState = isLoading
+    ? 'searching'
+    : result && !error
+      ? result.isSafe ? 'safe' : 'danger'
+      : 'normal';
+
+  const logos = { ...DEFAULT_MIRA_LOGOS, ...customLogos };
+  const currentLogo = logos[logoState] || logos.normal;
+
   /* ── handlers ─────────────────────────────────────────────────── */
   const handleScan = () => { setPhase('idle'); setChatInitialQuestion(''); scanScreen(); };
 
@@ -117,6 +159,11 @@ export default function MiraWidget({ activeApp, lang }) {
     setBounceSignal((value) => value + 1);
     if (!isExpanded) greet();
     toggleWidget();
+  };
+
+  const toggleCompactMode = (e) => {
+    e.stopPropagation();
+    setIsCompact(v => !v);
   };
 
   const openChat = (question) => { setChatInitialQuestion(question); setPhase('chat'); };
@@ -170,37 +217,61 @@ export default function MiraWidget({ activeApp, lang }) {
         dragConstraints={constraints}
         onDragEnd={savePosition}
         data-mira-widget
-        className="absolute bottom-5 right-5 z-[99] flex flex-col items-end"
-        style={{ x, y, userSelect: 'none' }}
+        className="absolute bottom-4 right-4 z-[99] cursor-grab active:cursor-grabbing max-w-[calc(100vw-24px)]"
+        style={{ userSelect: 'none' }}
       >
-<span className="sr-only" role="status">{getTranslation(lang, statusKey)}</span>
+        {/* ── Collapsed State-Aware FAB ─────────────────────────── */}
+        {!isExpanded ? (
+          <button
+            onClick={toggleWidget}
+            className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center
+              ${currentLogo.bg} text-white shadow-2xl ${currentLogo.glow}
+              hover:scale-110 active:scale-90 transition-all duration-200 ring-4 ${currentLogo.ring} relative
+              ${logoState === 'searching' ? 'animate-pulse' : 'animate-[miraFloat_3s_ease-in-out_infinite]'}`}
+            title={`${getTranslation(lang, 'miraSecurity')} (${currentLogo.label})`}
+          >
+            {/* Render 4-State Mascot Logo */}
+            <RenderMiraLogo state={logoState} className="w-10 h-10 drop-shadow-md" customImg={currentLogo.img} />
+          </button>
 
-        {isExpanded && (
-          /* ── Expanded Panel ──────────────────────────────────── */
+        ) : (
+          /* ── Resizable Expanded Panel ────────────────────────── */
           <div
-            id="mira-panel"
-            onPointerDown={(event) => event.stopPropagation()}
-            className="mira-panel-in bg-white rounded-2xl shadow-2xl shadow-black/20 border border-gray-200
-              flex flex-col overflow-hidden"
+            className="bg-white rounded-2xl shadow-2xl shadow-black/20 border border-gray-200
+              animate-[slideUp_0.25s_ease-out] flex flex-col overflow-hidden transition-all duration-200"
             style={{
-              width: 300,
-              height: effectivePhase === 'chat' ? 420 : 'auto',
-              maxHeight: 470,
+              width: isCompact ? 245 : 275,
+              height: effectivePhase === 'chat'
+                ? (isCompact ? 340 : 410)
+                : 'auto',
+              maxHeight: isCompact ? '55vh' : '72vh',
             }}
           >
-            {/* ── Header ─────────────────────────────────────── */}
-            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex-shrink-0">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">🛡️</span>
-                <span className="font-bold text-sm tracking-wide">{getTranslation(lang, 'miraSecurity')}</span>
+            {/* ── Header with Resize Toggle & Close Button ──────── */}
+            <div className="flex items-center justify-between px-3.5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex-shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <RenderMiraLogo state={logoState} className="w-5 h-5" customImg={currentLogo.img} />
+                <span className="font-bold text-xs tracking-wide truncate">{getTranslation(lang, 'miraSecurity')}</span>
                 {effectivePhase === 'chat' && (
-                  <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-medium">Chat</span>
+                  <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded-full font-medium">Chat</span>
                 )}
               </div>
-              <button
-                onClick={toggleWidget}
-                className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors text-sm font-bold"
-              >×</button>
+
+              {/* Header Action Controls: Resize Toggle & Close */}
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <button
+                  onClick={toggleCompactMode}
+                  className="px-2 py-0.5 rounded bg-white/20 hover:bg-white/30 text-[10px] font-semibold transition-colors flex items-center gap-1"
+                  title={isCompact ? "Expand widget" : "Compact view"}
+                >
+                  {isCompact ? '📐 Expand' : '🔍 Compact'}
+                </button>
+                <button
+                  onClick={toggleWidget}
+                  className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors text-xs font-bold"
+                  title="Close widget"
+                >×</button>
+              </div>
             </div>
 
             {/* ══════════════════════════════════════════════════
@@ -221,6 +292,7 @@ export default function MiraWidget({ activeApp, lang }) {
                     onBack={handleBackToSummary}
                     initialQuestion={chatInitialQuestion}
                     lang={lang}
+                    isCompact={isCompact}
                   />
                 </motion.div>
               )}
@@ -254,9 +326,19 @@ export default function MiraWidget({ activeApp, lang }) {
                     </div>
                   )}
 
-                  {/* Loading */}
+                  {/* Searching State with 3rd Mascot (Ghost with Magnifying Glass) */}
                   {isLoading && (
-                    <div className="p-4"><LoadingAnimation step={loadingStep} /></div>
+                    <div className="p-6 flex flex-col items-center justify-center text-center space-y-3">
+                      <div className="relative flex items-center justify-center">
+                        <div className="absolute w-20 h-20 rounded-full bg-purple-500/20 animate-ping" />
+                        <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center shadow-lg relative z-10 p-2">
+                          <RenderMiraLogo state="searching" className="w-12 h-12" customImg={currentLogo.img} />
+                        </div>
+                      </div>
+                      <span className="text-xs font-bold text-gray-700 tracking-wide animate-pulse">
+                        {getTranslation(lang, 'scanning') || 'Scanning...'}
+                      </span>
+                    </div>
                   )}
 
                   {/* ── RISK SUMMARY (Phase 1) ──────────────── */}
@@ -285,62 +367,43 @@ export default function MiraWidget({ activeApp, lang }) {
                         </div>
                       </div>
 
-                      {/* Scrollable detail area */}
-                      <div className="flex-1 overflow-y-auto px-4 pt-3 pb-1 space-y-3 min-h-0">
+                      {/* Compact scrollable detail area */}
+                      <div className="flex-1 overflow-y-auto px-3 pt-2 pb-1 space-y-2 min-h-0">
 
-                        {/* Explanation */}
-                        <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-                          <h4 className="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-1.5">
+                        {/* Short Explanation — 3-line clamp */}
+                        <div className="bg-gray-50 rounded-lg p-2.5 border border-gray-100">
+                          <h4 className="text-[9px] font-black uppercase tracking-wider text-gray-400 mb-1">
                             🔍 {isSafe ? "Why it's safe" : 'What we found'}
                           </h4>
-                          <p className="text-xs text-gray-700 leading-relaxed">{result.explanation}</p>
+                          <p className="text-[11px] text-gray-700 leading-snug line-clamp-3">{result.explanation}</p>
                         </div>
 
-                        {/* Indicators */}
+                        {/* Red Flags — max 3 */}
                         {result.indicators?.length > 0 && (
-                          <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-                            <h4 className="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-1.5">
-                              🚩 {getTranslation(lang, 'indicators') || 'Red Flags'}
+                          <div className="bg-gray-50 rounded-lg p-2.5 border border-gray-100">
+                            <h4 className="text-[9px] font-black uppercase tracking-wider text-gray-400 mb-1">
+                              🚩 Red Flags
                             </h4>
-                            <ul className="space-y-1.5">
-                              {result.indicators.map((item, i) => (
-                                <li key={i} className="flex items-start gap-2 text-xs text-gray-700">
+                            <ul className="space-y-1">
+                              {result.indicators.slice(0, 3).map((item, i) => (
+                                <li key={i} className="flex items-start gap-1.5 text-[11px] text-gray-700">
                                   <span className="mt-0.5 flex-shrink-0" style={{ color: rc.text }}>•</span>
-                                  {item}
+                                  <span className="line-clamp-1">{item}</span>
                                 </li>
                               ))}
                             </ul>
                           </div>
                         )}
 
-                        {/* Recommended Actions */}
+                        {/* Top action only */}
                         {result.recommendedActions?.length > 0 && (
-                          <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-                            <h4 className="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-1.5">
-                              ✅ {getTranslation(lang, 'actions') || 'What to do'}
+                          <div className="bg-gray-50 rounded-lg p-2.5 border border-gray-100">
+                            <h4 className="text-[9px] font-black uppercase tracking-wider text-gray-400 mb-1">
+                              ✅ What to do
                             </h4>
-                            <ul className="space-y-1.5">
-                              {result.recommendedActions.map((action, i) => (
-                                <li key={i} className="flex items-start gap-2 text-xs text-gray-700">
-                                  <span className="mt-0.5 text-green-500 flex-shrink-0">✓</span>
-                                  {action}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-
-                        {/* Severity breakdown grid */}
-                        {result.severityBreakdown && (
-                          <div className="grid grid-cols-3 gap-2">
-                            {Object.entries(result.severityBreakdown).map(([key, val]) => (
-                              <div key={key} className="bg-gray-50 border border-gray-100 rounded-xl py-2 px-1 text-center">
-                                <p className="text-[9px] uppercase font-bold text-gray-400 leading-tight">
-                                  {getTranslation(lang, key) || key}
-                                </p>
-                                <p className="text-[11px] font-black mt-0.5" style={{ color: sevColor(val) }}>{val}</p>
-                              </div>
-                            ))}
+                            <p className="text-[11px] text-gray-700 leading-snug line-clamp-2">
+                              {result.recommendedActions[0]}
+                            </p>
                           </div>
                         )}
                       </div>
@@ -401,17 +464,17 @@ export default function MiraWidget({ activeApp, lang }) {
                     </div>
                   )}
 
-                  {/* Idle state */}
+                  {/* Idle state — Normal ghost mascot */}
                   {!isLoading && !result && !error && (
                     <div className="p-4 text-center space-y-3">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg mx-auto">
-                        <span className="text-2xl">🛡️</span>
+                      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg mx-auto p-1.5">
+                        <RenderMiraLogo state="normal" className="w-10 h-10" />
                       </div>
                       <p className="text-sm font-semibold text-gray-700">{getTranslation(lang, 'readyToScan')}</p>
                       <p className="text-xs text-gray-400">{getTranslation(lang, 'readyDesc')}</p>
                       <button
                         onClick={handleScan}
-                        className="w-full py-3 rounded-xl text-white text-sm font-bold
+                        className="w-full py-2.5 rounded-xl text-white text-sm font-bold
                           bg-gradient-to-r from-indigo-600 to-purple-600
                           hover:shadow-lg hover:shadow-indigo-500/30 active:scale-[0.98] transition-all"
                       >

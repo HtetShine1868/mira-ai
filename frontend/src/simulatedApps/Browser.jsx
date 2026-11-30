@@ -1,13 +1,88 @@
-import { useState } from 'react';
-import { Home, MoreVertical, Search, Mic, Plus, X, SlidersHorizontal, Globe, ShieldAlert } from 'lucide-react';
-import { IconButton, Avatar } from './MobileUI';
-export default function Browser(){
- const [page,setPage]=useState('login'),[url,setUrl]=useState('secure-microsoft-login.account-verify.xyz'),[tabs,setTabs]=useState(false),[menu,setMenu]=useState(false),[notice,setNotice]=useState('');
- const navigate=()=>{setPage(url.includes('microsoft')?'login':'search');setTabs(false)};
- return <div className="ma-app" data-mobile-app="browser" data-mira-screen={page==='login'&&!tabs?'browser-phish':'safe-browser'}><header className="chrome-toolbar"><IconButton icon={Home} label="Chrome home" onClick={()=>{setPage('home');setUrl('')}}/><form className="ma-search" onSubmit={e=>{e.preventDefault();navigate()}}><SlidersHorizontal size={17}/><input aria-label="Address or search" value={url} placeholder="Search or type URL" onChange={e=>setUrl(e.target.value)} onFocus={e=>e.target.select()}/></form><button className="ma-icon" aria-label="Open tabs" onClick={()=>setTabs(!tabs)}><span className="border-[1.5px] border-gray-700 rounded w-5 h-5 text-[11px] leading-[17px]">2</span></button><IconButton icon={MoreVertical} label="Chrome menu" onClick={()=>setMenu(!menu)}/></header>
- {menu&&<div className="absolute top-14 right-3 bg-white rounded-xl shadow-xl z-10 p-3 border text-sm">{['New tab','History','Downloads','Settings'].map(m=><button key={m} className="block px-5 py-3 w-full text-left" onClick={()=>{setMenu(false);if(m==='New tab'){setPage('home');setUrl('')}else setNotice(`${m} is empty in this browser demo.`)}}>{m}</button>)}</div>}
- <div className="ma-scroll chrome-page">{notice&&<div className="ma-notice flex items-center gap-2">{notice}<IconButton icon={X} label="Dismiss notice" onClick={()=>setNotice('')}/></div>}{page==='home'?<><div className="chrome-google"><span className="text-blue-500">G</span><span className="text-red-500">o</span><span className="text-yellow-500">o</span><span className="text-blue-500">g</span><span className="text-green-600">l</span><span className="text-red-500">e</span></div><form className="ma-search mt-7 mx-5 bg-white shadow-sm" onSubmit={e=>{e.preventDefault();navigate()}}><Search size={20}/><input aria-label="Google search" placeholder="Search or type URL" value={url} onChange={e=>setUrl(e.target.value)}/><Mic size={20}/></form><div className="chrome-links">{['Google','YouTube','Wikipedia','Microsoft'].map((s,i)=><button key={s} onClick={()=>{setUrl(s==='Microsoft'?'secure-microsoft-login.account-verify.xyz':s.toLowerCase()+'.com');setPage(s==='Microsoft'?'login':'search')}}><Avatar color={['#4285f4','#ef4444','#444','#2589d8'][i]}>{s[0]}</Avatar>{s}</button>)}</div><div className="px-5 mt-3"><h2 className="font-semibold text-sm">Discover</h2><div className="ma-notice mx-0">A safer internet starts with knowing what to look for.</div></div></>:page==='search'?<div className="p-5"><div className="chrome-google !pt-2 !text-3xl">Google</div><p className="ma-muted mt-6">Search results for</p><h1 className="text-xl mt-2 break-all">{url}</h1><article className="mt-7 border-b pb-5"><p className="text-xs text-gray-500">Web result</p><h2 className="text-blue-700 text-lg mt-2">Explore {url}</h2><p className="text-sm text-gray-600 mt-2">This is a local browser simulation. Pages stay inside the demo.</p></article><button className="ma-pill mt-6" onClick={()=>{setPage('login');setUrl('secure-microsoft-login.account-verify.xyz')}}>Open sample sign-in page</button></div>:<>
- <div className="px-4 pt-3 flex items-center gap-2 text-[11px] text-[#b94a2d]"><ShieldAlert size={15}/>Not secure · Check the website address</div><article className="chrome-login"><div className="grid grid-cols-2 gap-[2px] w-6 h-6 mb-6">{['#f25022','#7fba00','#00a4ef','#ffb900'].map(c=><span key={c} style={{background:c}}/>)}</div><h1 className="text-2xl font-semibold">Sign in</h1><p className="text-sm mt-2">to continue to Microsoft 365</p><div className="ma-warning"><b>Security alert</b><p>A suspicious sign-in was detected. Verify your account to prevent suspension.</p></div><label>Email, phone, or Skype<input aria-label="Demo account email" readOnly value="user@outlook.com"/></label><label>Password<input aria-label="Demo password" type="password" placeholder="••••••••" readOnly/></label><label className="text-red-700">Credit card number (account verification)<input aria-label="Demo card number" readOnly placeholder="XXXX XXXX XXXX XXXX"/></label><p className="text-[10px] text-red-700 mt-2">Required for identity verification</p><button className="bg-[#0067b8] text-white w-full py-3 mt-6" onClick={()=>setNotice('Demo only. No credentials or payment details are submitted.')}>Sign in</button><button className="text-blue-700 text-xs mt-5" onClick={()=>setNotice('Account creation is not available in this demo.')}>No account? Create one</button></article><p className="text-center text-[10px] text-gray-500">Terms of use · Privacy & cookies</p></>}</div>
- {tabs&&<div className="ma-sheet bg-[#f0f3f9]"><header className="ma-top"><IconButton icon={Plus} label="New tab" onClick={()=>{setPage('home');setUrl('');setTabs(false)}}/><strong className="flex-1">2 open tabs</strong><IconButton icon={X} label="Close tab overview" onClick={()=>setTabs(false)}/></header><div className="grid grid-cols-2 gap-3 p-4">{['New tab','Microsoft sign in'].map((t,i)=><button key={t} className="text-left rounded-2xl overflow-hidden border-2 border-blue-400 bg-white" onClick={()=>{setPage(i?'login':'home');setUrl(i?'secure-microsoft-login.account-verify.xyz':'');setTabs(false)}}><p className="p-3 text-xs bg-blue-100">{t}</p><div className="h-44 flex items-center justify-center"><Globe size={38} color="#4285f4"/></div></button>)}</div></div>}
- </div>
+import React from 'react';
+
+/**
+ * Mobile Chrome Browser Simulation — Fits Mobile Phone Screen Width
+ */
+export default function Browser() {
+  return (
+    <div className="flex flex-col h-full bg-[#f2f2f2] text-gray-900 font-sans overflow-hidden select-none relative">
+
+      {/* ══ Mobile Chrome Top Bar ══ */}
+      <div className="bg-[#dee1e6] px-3 py-2 border-b border-gray-300 flex items-center gap-2 flex-shrink-0">
+        {/* Home icon */}
+        <button className="text-gray-700 hover:text-black p-0.5">
+          <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        </button>
+
+        {/* Mobile Address Bar */}
+        <div className="flex-1 bg-white rounded-full px-3 py-1.5 border border-red-400/80 shadow-inner flex items-center gap-1.5 min-w-0">
+          <span className="text-red-600 text-xs font-bold flex-shrink-0">⚠️</span>
+          <span className="text-[10px] text-red-600 font-bold bg-red-50 px-1 rounded flex-shrink-0">Not secure</span>
+          <span className="text-gray-300">|</span>
+          <span className="text-xs text-gray-800 truncate font-mono">
+            http://secure-microsoft-login.<strong className="text-red-600">account-verify.xyz</strong>
+          </span>
+        </div>
+
+        {/* Tab count & 3-dots */}
+        <div className="flex items-center gap-1 flex-shrink-0 text-gray-700">
+          <div className="w-5 h-5 rounded border border-gray-700 text-[10px] font-bold flex items-center justify-center">
+            2
+          </div>
+          <button className="p-0.5 text-gray-700 hover:text-black">
+            <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      {/* ══ Mobile Browser Web View ══ */}
+      <div className="flex-1 overflow-y-auto p-4 bg-[#f2f2f2] flex flex-col items-center justify-center">
+        
+        {/* Spoofed Microsoft Login Card */}
+        <div className="w-full max-w-[320px] bg-white rounded-xl p-6 shadow-md border border-gray-200 space-y-4">
+          
+          {/* Logo */}
+          <div className="flex items-center gap-2">
+            <div className="w-5 h-5 grid grid-cols-2 gap-0.5">
+              <span className="bg-[#f25022]" />
+              <span className="bg-[#7fba00]" />
+              <span className="bg-[#00a4ef]" />
+              <span className="bg-[#ffb900]" />
+            </div>
+            <span className="text-base font-semibold text-gray-700">Microsoft</span>
+          </div>
+
+          <h2 className="text-lg font-bold text-gray-900">Sign in</h2>
+          <p className="text-xs text-gray-600">to continue to Microsoft 365 Security Verification</p>
+
+          {/* Fake Login Inputs */}
+          <div className="space-y-3 pt-1">
+            <div>
+              <label className="text-[11px] text-gray-600 block mb-1">Email, phone, or Skype</label>
+              <input type="text" readOnly value="user@company.com" className="w-full text-xs border-b-2 border-[#0067b8] py-1 bg-transparent outline-none font-medium" />
+            </div>
+
+            <div>
+              <label className="text-[11px] text-gray-600 block mb-1">Password</label>
+              <input type="password" readOnly value="••••••••••••" className="w-full text-xs border-b border-gray-300 py-1 bg-transparent outline-none" />
+            </div>
+
+            {/* Suspicious Card Field inside fake sign-in */}
+            <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 space-y-1">
+              <span className="text-[10px] font-bold text-red-700 block">Required for Security Clearance:</span>
+              <input type="text" readOnly value="4532 8901 2345 6789" className="w-full text-xs font-mono border border-red-300 rounded px-2 py-1 bg-white text-red-600" />
+            </div>
+          </div>
+
+          <div className="pt-2">
+            <button className="w-full py-2 bg-[#0067b8] text-white text-xs font-bold rounded shadow hover:bg-[#005da6]">
+              Next & Verify Card
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  );
 }
