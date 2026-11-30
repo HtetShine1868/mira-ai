@@ -1,11 +1,17 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useMotionValue } from 'framer-motion';
 import { useScanner } from '../hooks/useScanner';
 import LoadingAnimation from './LoadingAnimation';
 import MiraChatPanel from './MiraChatPanel';
+
+import MiraMascot from './mira/MiraMascot';
+
+import { useMiraEmotion } from './mira/useMiraEmotion';
 import { QUICK_QUESTIONS } from '../services/mockAI';
 import { RISK_COLORS } from '../types/analysis';
 import { getTranslation } from '../utils/translations';
+
+const POSITION_KEY = 'mira-widget-offset';
 
 /**
  * MiraWidget — Floating cybersecurity assistant widget.
@@ -20,8 +26,52 @@ export default function MiraWidget({ activeApp, lang }) {
   const [chatInitialQuestion, setChatInitialQuestion] = useState('');
   const [chatInputValue, setChatInputValue] = useState('');
 
-  const { scanScreen, isLoading, loadingStep, result, error, reset, dismissError } =
+  const { scanScreen, isLoading, loadingStep, result, error, dismissError } =
     useScanner(activeApp, lang);
+
+  const { emotion, badge, greet } = useMiraEmotion({
+    isLoading,
+    loadingStep,
+    result,
+    error,
+    chatOpen: isExpanded && phase === 'chat' && !isLoading && !error && !!result,
+    panelOpen: isExpanded,
+  });
+  const [bounceSignal, setBounceSignal] = useState(0);
+  const dragRef = useRef(null);
+  const restored = useRef(false);
+  const pressOrigin = useRef(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const [constraints, setConstraints] = useState({ left: 0, right: 0, top: 0, bottom: 0 });
+
+  const measure = useCallback(() => {
+    const node = dragRef.current;
+    const parent = node?.offsetParent;
+    if (!node || !parent || node.offsetWidth === 0 || node.offsetHeight === 0) return;
+    const margin = 8;
+    const next = {
+      left: -(node.offsetLeft - margin),
+      top: -(node.offsetTop - margin),
+      right: Math.max(margin, parent.clientWidth - node.offsetLeft - node.offsetWidth - margin),
+      bottom: Math.max(margin, parent.clientHeight - node.offsetTop - node.offsetHeight - margin),
+    };
+    setConstraints(next);
+    x.set(Math.min(Math.max(x.get(), next.left), next.right));
+    y.set(Math.min(Math.max(y.get(), next.top), next.bottom));
+  }, [x, y]);
+
+  const savePosition = () => {
+    const nextX = Math.min(Math.max(x.get(), constraints.left), constraints.right);
+    const nextY = Math.min(Math.max(y.get(), constraints.top), constraints.bottom);
+    x.set(nextX);
+    y.set(nextY);
+    try {
+      localStorage.setItem(POSITION_KEY, JSON.stringify({ x: nextX, y: nextY }));
+    } catch {
+      /* Storage can be unavailable in private browsing. */
+    }
+  };
 
   // Derived: only go to summary/chat once we actually have a result
   const effectivePhase =
@@ -34,7 +84,39 @@ export default function MiraWidget({ activeApp, lang }) {
 
   const toggleWidget = () => {
     setIsExpanded(v => !v);
-    if (isExpanded) { reset(); setPhase('idle'); setChatInitialQuestion(''); setChatInputValue(''); }
+    if (isExpanded) {
+      setPhase(result ? 'summary' : 'idle');
+      setChatInitialQuestion('');
+      setChatInputValue('');
+    }
+  };
+
+  useLayoutEffect(() => {
+    if (!restored.current) {
+      restored.current = true;
+      try {
+        const saved = JSON.parse(localStorage.getItem(POSITION_KEY) || 'null');
+        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+          x.set(saved.x);
+          y.set(saved.y);
+        }
+      } catch {
+        localStorage.removeItem(POSITION_KEY);
+      }
+    }
+    measure();
+  }, [measure, isExpanded, effectivePhase, x, y]);
+
+  const activateMira = (event) => {
+    const origin = pressOrigin.current;
+    pressOrigin.current = null;
+    const dragged = origin
+      && event?.detail !== 0
+      && Math.hypot(event.clientX - origin.x, event.clientY - origin.y) > 6;
+    if (dragged) return;
+    setBounceSignal((value) => value + 1);
+    if (!isExpanded) greet();
+    toggleWidget();
   };
 
   const openChat = (question) => { setChatInitialQuestion(question); setPhase('chat'); };
@@ -65,42 +147,45 @@ export default function MiraWidget({ activeApp, lang }) {
     : v === 'Medium' || v === 'Moderate' ? '#f59e0b'
     : '#6b7280';
 
+  const statusKey = {
+    idle: 'miraIdle',
+    happy: 'miraHappy',
+    thinking: 'miraThinking',
+    scanning: 'miraScanning',
+    worried: 'miraWorried',
+    alert: 'miraAlert',
+    sleeping: 'miraSleeping',
+    talking: 'miraTalking',
+    greeting: 'miraGreeting',
+  }[emotion];
+
   /* ─────────────────────────────────────────────────────────────── */
   return (
     <>
       <motion.div
-        drag dragMomentum={false}
+        ref={dragRef}
+        drag
+        dragMomentum={false}
+        dragElastic={0.06}
+        dragConstraints={constraints}
+        onDragEnd={savePosition}
         data-mira-widget
-        className="absolute bottom-5 right-5 z-[99] cursor-grab active:cursor-grabbing"
-        style={{ userSelect: 'none' }}
+        className="absolute bottom-5 right-5 z-[99] flex flex-col items-end"
+        style={{ x, y, userSelect: 'none' }}
       >
-        {/* ── Collapsed FAB ──────────────────────────────────────── */}
-        {!isExpanded ? (
-          <button
-            onClick={toggleWidget}
-            className="w-14 h-14 rounded-full flex items-center justify-center
-              bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 text-white
-              shadow-2xl shadow-indigo-500/50 hover:scale-110 active:scale-90
-              transition-all duration-200 ring-4 ring-white/30 relative
-              animate-[miraFloat_3s_ease-in-out_infinite]"
-            title={getTranslation(lang, 'miraSecurity')}
-          >
-            <span className="text-2xl filter drop-shadow">🛡️</span>
-            <span className="absolute -top-1 -right-1 flex h-4 w-4">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-white" />
-            </span>
-          </button>
+<span className="sr-only" role="status">{getTranslation(lang, statusKey)}</span>
 
-        ) : (
+        {isExpanded && (
           /* ── Expanded Panel ──────────────────────────────────── */
           <div
-            className="bg-white rounded-2xl shadow-2xl shadow-black/20 border border-gray-200
-              animate-[slideUp_0.25s_ease-out] flex flex-col overflow-hidden"
+            id="mira-panel"
+            onPointerDown={(event) => event.stopPropagation()}
+            className="mira-panel-in bg-white rounded-2xl shadow-2xl shadow-black/20 border border-gray-200
+              flex flex-col overflow-hidden"
             style={{
-              width: 320,
-              height: effectivePhase === 'chat' ? 460 : 'auto',
-              maxHeight: '88vh',
+              width: 300,
+              height: effectivePhase === 'chat' ? 420 : 'auto',
+              maxHeight: 470,
             }}
           >
             {/* ── Header ─────────────────────────────────────── */}
@@ -339,7 +424,24 @@ export default function MiraWidget({ activeApp, lang }) {
             </AnimatePresence>
           </div>
         )}
+
+        <div className="relative mt-1">
+<button
+            type="button"
+            aria-label={getTranslation(lang, isExpanded ? 'miraClose' : 'miraOpen')}
+            aria-expanded={isExpanded}
+            aria-controls="mira-panel"
+            onPointerDown={(event) => {
+              pressOrigin.current = { x: event.clientX, y: event.clientY };
+            }}
+            onClick={activateMira}
+            className="block cursor-grab rounded-[42%] border-0 bg-transparent p-0 active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-[#6d7488]"
+          >
+            <MiraMascot emotion={emotion} badge={badge} bounceSignal={bounceSignal} size={84} />
+          </button>
+        </div>
       </motion.div>
     </>
   );
 }
+

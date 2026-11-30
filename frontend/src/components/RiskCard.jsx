@@ -153,7 +153,7 @@ export default function RiskCard({ result, onClose, lang }) {
             }
           </button>
           <p className="text-center text-[10px] text-gray-400 mt-2">
-            {lang === 'mm' ? 'မိုင်ရာ AI က စိစစ်တင်ပြသည် • Gemini စနစ်သုံး' : 'Analysis by Mira AI • Gemini Vision'}
+            {lang === 'mm' ? 'မီရာ AI က စိစစ်တင်ပြသည် • Gemini စနစ်သုံး' : 'Analysis by Mira AI • Gemini Vision'}
           </p>
         </div>
       </div>

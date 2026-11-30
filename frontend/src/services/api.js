@@ -9,7 +9,7 @@ const REQUEST_TIMEOUT_MS = 20000;
  * @param {Blob} imageBlob - The captured screenshot as a PNG blob
  * @returns {Promise<Object>} Normalized analysis result
  */
-export const analyzeScreenshot = async (imageBlob, appId, lang) => {
+export const analyzeScreenshot = async (imageBlob, appId, lang, screen) => {
   if (!navigator.onLine) {
     throw createAppError(
       ERROR_CODES.NETWORK_OFFLINE,
@@ -36,6 +36,9 @@ export const analyzeScreenshot = async (imageBlob, appId, lang) => {
     }
     if (lang) {
       formData.append('lang', lang);
+    }
+    if (screen) {
+      formData.append('screen', screen);
     }
     formData.append('image', imageBlob, 'screenshot.png');
 

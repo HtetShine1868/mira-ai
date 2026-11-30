@@ -1,0 +1,83 @@
+/* Respond to the simulated screen, not the desktop browser viewport. */
+.simulated-app {
+  container: simulated-app / inline-size;
+  overflow: hidden;
+}
+.simulated-app :where(p, h1, h2, h3, a, label) { overflow-wrap: anywhere; }
+.simulated-mobile-brand { display: none; }
+
+@container simulated-app (max-width: 1000px) {
+  .telegram-info, .social-suggestions { display: none; }
+}
+
+@container simulated-app (max-width: 640px) {
+  .telegram-rail, .telegram-chats, .social-nav, .banking-nav { display: none; }
+
+  .telegram-header { padding: 12px; gap: 8px; }
+  .telegram-header > div:first-child { flex-shrink: 0; }
+  .telegram-header > div:nth-child(2) { min-width: 0; }
+  .telegram-header > div:nth-child(2) p:first-child { font-size: 13px; }
+  .telegram-header > div:last-child { flex-shrink: 0; }
+  .telegram-header > div:last-child button:nth-child(2),
+  .telegram-header > div:last-child button:nth-child(4) { display: none; }
+  .telegram-pinned { padding: 8px 12px; gap: 8px; }
+  .telegram-pinned button { padding: 6px 10px; font-size: 11px; }
+  .telegram-messages { padding: 12px 12px 100px; overflow-wrap: anywhere; }
+  .telegram-bubble { max-width: 95%; min-width: 0; padding: 12px; }
+  .telegram-footer { padding: 10px 100px 10px 12px; gap: 12px; }
+  .telegram-footer > button:nth-child(2) { padding: 8px 20px; font-size: 12px; }
+  .telegram-footer > button:last-child { display: none; }
+
+  .simulated-mobile-brand { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-size: 22px; font-weight: 700; }
+  .social-brand { background: white; color: #262626; border-bottom: 1px solid #dbdbdb; }
+  .social-posts { width: 100%; padding: 12px 10px 110px; }
+  .social-posts > div:first-child { padding: 12px; }
+  .social-post-header { gap: 8px; padding: 12px; }
+  .social-post-header > div:first-child { flex-shrink: 0; }
+  .social-username { flex-wrap: wrap; row-gap: 4px; }
+  .social-username > span:first-child { min-width: 0; font-size: 13px; }
+  .social-username > svg { flex-shrink: 0; }
+  .social-username > span:last-child { margin-left: 0; }
+  .social-posts .font-mono { overflow-wrap: anywhere; }
+
+  .browser-tabs { padding: 6px 8px 0; }
+  .browser-tabs > div:first-child,
+  .browser-tabs > div:nth-child(2) { display: none; }
+  .browser-tabs > div:nth-child(3) { flex: 1; min-width: 0; max-width: none; }
+  .browser-tabs > button { flex-shrink: 0; }
+  .browser-toolbar { padding: 6px 8px 8px; gap: 4px; }
+  .browser-toolbar > button { width: 28px; height: 32px; flex-shrink: 0; }
+  .browser-toolbar > button:nth-child(2) { display: none; }
+  .browser-toolbar > div:last-child > button:not(:last-child) { display: none; }
+  .browser-toolbar > div:last-child { flex-shrink: 0; }
+  .browser-address { padding: 8px; gap: 5px; }
+  .browser-address > div:first-child > span { display: none; }
+  .browser-address > div:nth-child(2) { display: block; white-space: nowrap; font-size: 11px; }
+  .browser-address > svg { display: none; }
+  .browser-page-layout { padding: 20px 12px 110px; }
+  .browser-page-layout > div { min-width: 0; }
+  .browser-login { padding: 24px 20px; }
+  .browser-login input { min-width: 0; }
+  .browser-login .flex.justify-between { flex-wrap: wrap; gap: 4px; }
+
+  .banking-brand { background: #00274c; color: white; font-size: 20px; }
+  .banking-header { padding: 14px 16px; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .banking-header > div { min-width: 0; }
+  .banking-header h1 { font-size: 18px; }
+  .banking-content { padding: 16px 12px 110px; }
+  .banking-accounts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .banking-accounts > div { min-width: 0; padding: 20px; }
+  .banking-accounts > div > div:first-child { margin-bottom: 16px; }
+  .banking-transfer-details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .banking-transfer-details > div { min-width: 0; overflow-wrap: anywhere; }
+  .banking-alert > div:first-child { padding: 12px; gap: 8px; }
+  .banking-alert > div:first-child > svg { flex-shrink: 0; }
+  .banking-alert > div:first-child > button { flex-shrink: 0; }
+  .banking-alert > div:last-child { padding: 16px 12px; }
+  .banking-transfer-actions { flex-direction: column; gap: 8px; }
+  .banking-transfer-actions button { padding: 12px; }
+  .banking-transaction { padding: 14px 12px; gap: 10px; }
+  .banking-transaction > div:first-child { width: 32px; height: 32px; }
+  .banking-transaction > div:nth-child(2) p:first-child { font-size: 12px; }
+  .banking-transaction > div:last-child p:first-child { font-size: 12px; }
+}

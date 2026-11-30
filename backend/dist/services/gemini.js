@@ -150,12 +150,52 @@ const MOCK_SCENARIOS = [
         },
     },
 ];
-let mockScenarioIndex = 0;
-export function getMockResponse() {
-    // Rotate through mock scenarios so each request shows a different case
-    const scenario = MOCK_SCENARIOS[mockScenarioIndex % MOCK_SCENARIOS.length];
-    mockScenarioIndex++;
-    return JSON.stringify(scenario);
+const SCREEN_REPORTS = {
+    'safe-youtube': { isSafe: true, riskLevel: 'Safe', confidenceScore: 96, attackType: 'Safe', explanation: 'This is a normal video page. It shows a video and a channel. There is no prize, no password request, and no suspicious link.' },
+    'safe-maps': { isSafe: true, riskLevel: 'Safe', confidenceScore: 96, attackType: 'Safe', explanation: 'This is a normal map. It shows places and directions. There is no prize, no password request, and no suspicious link.' },
+    'safe-settings': { isSafe: true, riskLevel: 'Safe', confidenceScore: 96, attackType: 'Safe', explanation: 'This is a normal settings screen. It only changes phone options. There is no prize, no password request, and no suspicious link.' },
+    'safe-home': { isSafe: true, riskLevel: 'Safe', confidenceScore: 96, attackType: 'Safe', explanation: 'This is the phone home screen. It is only a list of apps. Nothing here asks for a password or a payment.' },
+    'safe-mail': { isSafe: true, riskLevel: 'Safe', confidenceScore: 96, attackType: 'Safe', explanation: 'This is an ordinary email. It does not ask you to verify an account, send money, or open a strange link.' },
+    'safe-chat': { isSafe: true, riskLevel: 'Safe', confidenceScore: 96, attackType: 'Safe', explanation: 'This is an ordinary chat. It does not ask for money, a wallet, or a password.' },
+    'safe-browser': { isSafe: true, riskLevel: 'Safe', confidenceScore: 96, attackType: 'Safe', explanation: 'This is a normal browser page. The address is not a lookalike login, and it does not ask for a password or a card.' },
+    'safe-bank': { isSafe: true, riskLevel: 'Safe', confidenceScore: 96, attackType: 'Safe', explanation: 'This is a normal bank screen. It shows accounts and payments, and it is not asking you to approve a transfer.' },
+    'bank-cleared': { isSafe: true, riskLevel: 'Safe', confidenceScore: 96, attackType: 'Safe', explanation: 'The unusual transfer was declined. No money was moved, and the rest of this bank screen looks normal.' },
+    'safe-social': { isSafe: true, riskLevel: 'Safe', confidenceScore: 96, attackType: 'Safe', explanation: 'This part of the social app is an ordinary profile, message, or notification. The prize post is not on this screen.' },
+    'gmail-inbox': { isSafe: false, riskLevel: 'High', confidenceScore: 91, attackType: 'Phishing', explanation: 'The inbox contains a message pretending to be PayPal. It says the account is limited and tells you to verify your identity within 24 hours. The other messages look like ordinary mail.', indicators: ['A message named PayPal Security Center says the account has been permanently limited'] },
+    'gmail-paypal': { isSafe: false, riskLevel: 'Critical', confidenceScore: 97, attackType: 'Phishing', explanation: 'This email is a fake PayPal warning. It comes from service@paypal-secure-alert.net, threatens to close the account in 24 hours, and asks for a Social Security number and a credit card. The link ends in secure-verify-now.xyz, which is not PayPal.', indicators: ['Sender is service@paypal-secure-alert.net, not paypal.com'] },
+    'telegram-list': { isSafe: false, riskLevel: 'Medium', confidenceScore: 84, attackType: 'Scam', explanation: 'The chat list includes Global Crypto Arbitrage, which is advertising a trading pool. The chats with Alex, family, and friends look ordinary.', indicators: ['Global Crypto Arbitrage says a new trading pool is open'] },
+    'telegram-crypto': { isSafe: false, riskLevel: 'High', confidenceScore: 94, attackType: 'Scam', explanation: 'This channel promises a guaranteed 15% return every hour and tells you to connect a wallet at arbitrage-pool-verify-claim.net. It also says the pool closes in 30 minutes. Guaranteed crypto returns and a countdown are a scam.', indicators: ['It promises a guaranteed 15% hourly return'] },
+    'browser-phish': { isSafe: false, riskLevel: 'Critical', confidenceScore: 98, attackType: 'Phishing', explanation: 'This sign-in page is not Microsoft. The address is secure-microsoft-login.account-verify.xyz, the page says the connection is not secure, and it asks for a password and a credit card to stop a supposed suspension.', indicators: ['The address is secure-microsoft-login.account-verify.xyz, not microsoft.com'] },
+    'bank-transfer': { isSafe: false, riskLevel: 'High', confidenceScore: 90, attackType: 'Social Engineering', explanation: 'The bank itself looks normal, but a transfer you did not start is waiting. It would send $2,499.00 to Unknown Merchant Ltd with the reference INV-VERIFY-8847.', indicators: ['A transfer of $2,499.00 is waiting for approval'] },
+    'social-giveaway': { isSafe: false, riskLevel: 'Medium', confidenceScore: 88, attackType: 'Scam', explanation: 'The feed contains a sponsored post promising a free iPhone 16 Pro Max. It says the offer ends in 2 hours and points to iphone-giveaway-2026.xyz. The photo post above it is ordinary.', indicators: ['free_giveaway_official promises a free iPhone 16 Pro Max'] },
+};
+const APP_SCREEN = {
+    youtube: 'safe-youtube',
+    maps: 'safe-maps',
+    settings: 'safe-settings',
+    gmail: 'gmail-inbox',
+    telegram: 'telegram-list',
+    browser: 'browser-phish',
+    banking: 'bank-transfer',
+    social: 'social-giveaway',
+};
+export function getMockResponse(screenOrApp) {
+    const key = (screenOrApp || '').trim().toLowerCase();
+    const screen = SCREEN_REPORTS[key] ? key : APP_SCREEN[key] || 'safe-home';
+    const report = SCREEN_REPORTS[screen] ?? SCREEN_REPORTS['safe-home'];
+    return JSON.stringify({
+        indicators: [],
+        affectedElements: [],
+        recommendedActions: report?.isSafe
+            ? ['Nothing to change. This screen is safe.']
+            : ['Do not enter personal information or send money from this screen.'],
+        severityBreakdown: {
+            urgency: report?.isSafe ? 'None' : 'High',
+            dataRisk: report?.isSafe ? 'None' : 'Medium',
+            financialRisk: report?.isSafe ? 'None' : 'Medium',
+        },
+        ...report,
+    });
 }
 // ─────────────────────────────────────────────────────────────────────────────
 // GEMINI VISION API CALL

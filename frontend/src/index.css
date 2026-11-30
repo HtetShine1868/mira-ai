@@ -110,6 +110,24 @@ body {
   }
 }
 
+.mira-panel-in {
+  animation: slideUp 0.26s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mira-float,
+  .mira-shake,
+  .mira-tilt,
+  .mira-scan,
+  .mira-blink,
+  .mira-glow,
+  .mira-panel-in,
+  .scan-ring-1,
+  .scan-ring-2 {
+    animation: none;
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity:0;

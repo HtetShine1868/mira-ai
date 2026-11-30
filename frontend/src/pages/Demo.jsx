@@ -9,16 +9,20 @@ import Telegram  from '../simulatedApps/Telegram';
 import Browser   from '../simulatedApps/Browser';
 import Banking   from '../simulatedApps/Banking';
 import SocialMedia from '../simulatedApps/SocialMedia';
+import Maps from '../simulatedApps/Maps';
+import YouTube from '../simulatedApps/YouTube';
+import Settings from '../simulatedApps/Settings';
+import AppIcon from '../simulatedApps/AppIcon';
 
 const APPS = [
-  { id: 'gmail',    name: 'Gmail',    icon: '📧', color: '#EA4335', bg: '#fce8e6', component: Gmail },
-  { id: 'telegram', name: 'Telegram', icon: '✈️',  color: '#2AABEE', bg: '#e3f2fd', component: Telegram },
-  { id: 'browser',  name: 'Browser',  icon: '🌐', color: '#4285F4', bg: '#e8f0fe', component: Browser },
-  { id: 'banking',  name: 'Banking',  icon: '🏦', color: '#34a853', bg: '#e6f4ea', component: Banking },
-  { id: 'social',   name: 'Social',   icon: '📸', color: '#E1306C', bg: '#fce4ec', component: SocialMedia },
-  { id: 'maps',     name: 'Maps',     icon: '🗺️',  color: '#FBBC04', bg: '#fff8e1', component: null },
-  { id: 'youtube',  name: 'YouTube',  icon: '▶️',  color: '#FF0000', bg: '#ffebee', component: null },
-  { id: 'settings', name: 'Settings', icon: '⚙️',  color: '#9e9e9e', bg: '#f5f5f5', component: null },
+  { id: 'gmail',    name: 'Gmail',    icon: <AppIcon app="gmail" />, color: '#EA4335', bg: '#ffffff', component: Gmail },
+  { id: 'telegram', name: 'Telegram', icon: <AppIcon app="telegram" />,  color: '#2AABEE', bg: '#ffffff', component: Telegram },
+  { id: 'browser',  name: 'Browser',  icon: <AppIcon app="browser" />, color: '#4285F4', bg: '#ffffff', component: Browser },
+  { id: 'banking',  name: 'Banking',  icon: <AppIcon app="banking" />, color: '#34a853', bg: '#ffffff', component: Banking },
+  { id: 'social',   name: 'Social',   icon: <AppIcon app="social" />, color: '#E1306C', bg: '#ffffff', component: SocialMedia },
+  { id: 'maps',     name: 'Maps',     icon: <AppIcon app="maps" />,  color: '#FBBC04', bg: '#ffffff', component: Maps },
+  { id: 'youtube',  name: 'YouTube',  icon: <AppIcon app="youtube" />,  color: '#FF0000', bg: '#ffffff', component: YouTube },
+  { id: 'settings', name: 'Settings', icon: <AppIcon app="settings" />,  color: '#9e9e9e', bg: '#ffffff', component: Settings },
 ];
 
 /* ── Clock ───────────────────────────────────────────────────────── */
@@ -69,7 +73,7 @@ function NavBar({ onBack, hasApp, light = false }) {
   return (
     <div className="flex items-center justify-around px-10 py-3 flex-shrink-0 select-none">
       {/* Back chevron */}
-      <button onClick={hasApp ? onBack : undefined}
+      <button aria-label={hasApp ? 'Return to home screen' : 'Back'} onClick={hasApp ? onBack : undefined}
               className={`w-5 h-5 opacity-70 flex items-center justify-center ${hasApp ? 'cursor-pointer' : 'opacity-30'}`}
               style={{ color: light ? '#fff' : '#555' }}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="18" height="18">
@@ -77,7 +81,7 @@ function NavBar({ onBack, hasApp, light = false }) {
         </svg>
       </button>
       {/* Home pill */}
-      <div className={`h-1 w-16 rounded-full ${fg}`}/>
+      <button type="button" aria-label="Home" onClick={onBack || undefined} className="w-20 h-5 flex items-center justify-center"><span className={`block h-1 w-16 rounded-full ${fg}`}/></button>
       {/* Recents (square) */}
       <div className={`w-4 h-4 rounded-sm border-2 opacity-70`} style={{ borderColor: light ? '#fff' : '#888' }}/>
     </div>
@@ -150,21 +154,10 @@ export default function Demo() {
                 <StatusBar light={false}/>
               </div>
 
-              {/* App chrome bar */}
-              <div className="flex items-center gap-3 px-4 py-2 bg-white border-b border-gray-100 flex-shrink-0 shadow-sm">
-                <button
-                  onClick={closeApp}
-                  className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="15 18 9 12 15 6"/></svg>
-                </button>
-                <span className="text-sm font-bold text-gray-700">{activeApp.name}</span>
-              </div>
-
               {/* App content + Mira widget — THIS is screenshot target */}
               <div id="device-frame" className="flex-1 overflow-hidden relative">
                 <ActiveComponent/>
-                <MiraWidget activeApp={activeApp.id} lang={lang}/>
+                <MiraWidget key={`${activeApp.id}:${lang}`} activeApp={activeApp.id} lang={lang}/>
               </div>
 
               {/* Android nav */}
@@ -176,9 +169,13 @@ export default function Demo() {
             /* ── Android Home Screen ─────────────────── */
             <div
               id="device-frame"
+              data-mira-screen="safe-home"
               className="flex-1 flex flex-col overflow-hidden"
               style={{
-                background: 'linear-gradient(160deg,#1a237e 0%,#283593 40%,#1565c0 100%)',
+                backgroundImage: 'linear-gradient(180deg,rgba(4,12,35,0.18),rgba(4,12,35,0.36)), url("/starry-night-wallpaper.png")',
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                backgroundColor: '#0c2454',
               }}
             >
               {/* Status bar — light on dark bg */}
@@ -205,7 +202,7 @@ export default function Demo() {
                       disabled={!app.component}
                     >
                       <div
-                        className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-lg transition-all duration-150
+                        className={`w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center text-2xl shadow-lg transition-all duration-150
                           ${app.component ? 'group-hover:scale-110 group-active:scale-90' : 'opacity-50'}
                         `}
                         style={{ backgroundColor: app.bg, border: `1px solid ${app.color}33` }}
@@ -232,7 +229,7 @@ export default function Demo() {
                   <button
                     key={app.id + '_dock'}
                     onClick={() => openApp(app)}
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-xl shadow-md transition-all hover:scale-110 active:scale-90"
+                    aria-label={`Open ${app.name}`} className="w-12 h-12 rounded-xl overflow-hidden flex items-center justify-center text-xl shadow-md transition-all hover:scale-110 active:scale-90"
                     style={{ backgroundColor: app.bg }}
                     disabled={!app.component}
                   >
@@ -245,7 +242,7 @@ export default function Demo() {
               <NavBar onBack={null} hasApp={false} light={true}/>
 
               {/* Mira widget on home screen */}
-              <MiraWidget activeApp={null} lang={lang}/>
+              <MiraWidget key={`home:${lang}`} activeApp={null} lang={lang}/>
             </div>
           )}
         </div>

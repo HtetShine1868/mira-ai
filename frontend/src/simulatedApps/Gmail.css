@@ -1,0 +1,149 @@
+/* Use the app's width, since a phone preview can sit in a wide desktop window. */
+.gmail-app {
+  container: gmail / inline-size;
+  overflow: hidden;
+}
+
+.gmail-mobile-header,
+.gmail-sidebar-backdrop {
+  display: none;
+}
+
+.gmail-content {
+  overflow-wrap: anywhere;
+}
+
+@container gmail (max-width: 640px) {
+  .gmail-mobile-header {
+    display: flex;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 56px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+  }
+
+  .gmail-sidebar {
+    display: none;
+  }
+
+  .gmail-sidebar-open {
+    display: flex;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(280px, 85%);
+    z-index: 11;
+    box-shadow: 8px 0 24px #0002;
+  }
+
+  .gmail-sidebar-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: #0005;
+  }
+
+  .gmail-tools {
+    display: none;
+  }
+
+  .gmail-message {
+    margin: 56px 0 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .gmail-toolbar {
+    padding: 8px;
+    gap: 0;
+  }
+
+  .gmail-toolbar > span,
+  .gmail-toolbar > button,
+  .gmail-toolbar > div:first-child > button:nth-child(5) {
+    display: none;
+  }
+
+  .gmail-content {
+    padding: 16px 16px 24px;
+  }
+
+  .gmail-subject h1 {
+    min-width: 0;
+    font-size: 20px;
+  }
+
+  .gmail-subject > div {
+    display: none;
+  }
+
+  .gmail-sender {
+    gap: 10px;
+  }
+
+  .gmail-sender-details {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .gmail-sender-details > div:first-child {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .gmail-sender-details > div:first-child > span:last-child {
+    display: block;
+    margin-left: 0;
+  }
+
+  .gmail-sender-actions {
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .gmail-sender-actions > span {
+    white-space: normal;
+  }
+
+  .gmail-sender-actions > button:nth-of-type(2),
+  .gmail-sender-actions > button:nth-of-type(3) {
+    display: none;
+  }
+
+  .gmail-body {
+    padding: 16px;
+  }
+
+  .gmail-body a {
+    max-width: 100%;
+    padding-inline: 20px;
+  }
+
+  .gmail-reply-bar {
+    padding: 10px 12px;
+    padding-right: 100px;
+    gap: 6px;
+  }
+
+  .gmail-reply-bar > button {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .gmail-reply-bar > button:last-child {
+    display: none;
+  }
+}
+
+@container gmail (max-width: 360px) {
+  .gmail-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gmail-body {
+    padding: 12px;
+  }
+}
